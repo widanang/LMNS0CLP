@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMNS0 Cilacap — Portal Operasional</title>
+  <style>
+    :root {
+      --bg: #f6f4f7;
+      --paper: #ffffff;
+      --ink: #18181b;
+      --muted: #6b7280;
+      --line: #e6dfe8;
+      --rose: #db2777;
+      --rose-deep: #9d174d;
+      --rose-soft: #fdf2f8;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --emerald: #15803d;
+      --emerald-soft: #f0fdf4;
+      --crimson: #be123c;
+      --crimson-soft: #fff1f2;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+    }
+    .hidden { display: none !important; }
+
+    /* ================= LOGIN ================= */
+    .login-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+    .login-hero {
+      background: linear-gradient(155deg, var(--rose-deep) 0%, var(--rose) 62%, #f472b6 100%);
+      color: #fff; padding: 36px 22px 68px;
+      border-bottom-left-radius: 34px; border-bottom-right-radius: 34px; text-align: center;
+    }
+    .brand-mark {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-bottom: 14px;
+    }
+    .brand-dot { width: 8px; height: 8px; border-radius: 999px; background: #fde047; }
+    .login-title { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.03em; }
+    .login-sub { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
+
+    .auth-wrap { width: 100%; max-width: 420px; margin: -42px auto 0; padding: 0 16px 28px; flex: 1; }
+    .auth-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 26px;
+      padding: 22px 20px; box-shadow: 0 16px 38px rgba(24,24,27,0.08);
+    }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .input-box { position: relative; display: flex; align-items: center; }
+    .input-box input {
+      width: 100%; height: 46px; padding: 0 44px 0 14px;
+      border: 1.5px solid var(--line); border-radius: 14px; background: #faf9fb; font-size: 14px; outline: none;
+    }
+    .toggle-eye {
+      position: absolute; right: 8px; background: transparent; border: none;
+      color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 6px 8px; cursor: pointer;
+    }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 16px; font-size: 12.5px; }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); cursor: pointer; }
+    .check-label input { accent-color: var(--rose); width: 16px; height: 16px; }
+    .link-btn { background: none; border: none; padding: 0; color: var(--rose-deep); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn-primary {
+      width: 100%; height: 48px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, var(--rose-deep), var(--rose));
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .alert {
+      background: var(--crimson-soft); border: 1px solid #fecdd3; color: var(--crimson);
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
+    }
+    .auth-footer { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
+
+    /* ================= APP SHELL ================= */
+    .app-shell { padding-bottom: 108px; }
+    .hero {
+      background: linear-gradient(155deg, var(--rose-deep) 0%, var(--rose) 62%, #f472b6 100%);
+      color: #fff; padding: 18px 18px 36px;
+      border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hero-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .hero-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+    .hero-actions { display: flex; gap: 6px; align-items: center; }
+
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
+      padding: 7px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      outline: none;
+    }
+    select.icon-btn option { color: #18181b; background: #fff; }
+    .icon-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .icon-btn.is-syncing { opacity: 0.85; cursor: wait; }
+    .icon-btn.is-syncing svg { animation: spinSync 0.8s linear infinite; }
+    @keyframes spinSync { to { transform: rotate(360deg); } }
+
+    .wrap { max-width: 900px; margin: -20px auto 0; padding: 0 14px; }
+
+    .strip {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 20px;
+      display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden;
+      box-shadow: 0 10px 28px rgba(24,24,27,0.07); margin-bottom: 12px;
+    }
+    .stat {
+      padding: 14px 10px; border-right: 1px solid var(--line); background: transparent;
+      border-top: none; border-bottom: none; border-left: none; text-align: left; cursor: pointer;
+    }
+    .stat:last-child { border-right: none; }
+    .stat-k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+    .stat-v { font-size: 23px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .stat-v.warn { color: var(--amber); }
+    .stat-v.bad { color: var(--crimson); }
+    .stat-hint { font-size: 10px; color: var(--rose-deep); font-weight: 700; margin-top: 3px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 20px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(24,24,27,0.04);
+    }
+    .grid-2 .card { margin-bottom: 0; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 13.5px; font-weight: 800; }
+
+    .pill {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--rose-soft); color: var(--rose-deep); white-space: nowrap;
+    }
+    .pill.ok { background: var(--emerald-soft); color: var(--emerald); }
+    .pill.warn { background: var(--amber-soft); color: var(--amber); }
+    .pill.bad { background: var(--crimson-soft); color: var(--crimson); }
+
+    .seg { display: inline-flex; background: #f3f1f5; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+    .seg button {
+      border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .seg button.active { background: var(--paper); color: var(--rose-deep); box-shadow: 0 2px 6px rgba(24,24,27,0.08); }
+
+    .code-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .code-chip {
+      border: 1px solid var(--line); background: #faf9fb; border-radius: 12px;
+      padding: 7px 10px; font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; cursor: pointer;
+    }
+    .code-chip strong { color: var(--rose-deep); }
+    .code-chip.op-204 { background: var(--crimson-soft); border-color: #fecdd3; color: var(--crimson); }
+    .code-chip.op-204 strong { color: var(--crimson); }
+    .code-chip.op-204::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--crimson); }
+
+    .mini-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 6px; }
+    @media (max-width: 520px) { .mini-4 { grid-template-columns: repeat(2, 1fr); } }
+    .mini-box { background: #faf9fb; border: 1px solid var(--line); border-radius: 12px; padding: 9px 7px; text-align: center; }
+    .mini-k { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .mini-v { font-size: 15px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 8px 0 10px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose-deep), var(--rose)); border-radius: 999px; }
+
+    .toolbar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+    @media (max-width: 560px) { .toolbar { grid-template-columns: 1fr 1fr; } .toolbar .span-m { grid-column: span 2; } }
+
+    input, select, textarea {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 12px;
+      padding: 9px 11px; font-size: 13px; color: var(--ink); background: #faf9fb; outline: none; font-family: inherit;
+    }
+    textarea { min-height: 66px; resize: vertical; }
+
+    .chip-btn {
+      border: 1px solid var(--line); background: #faf9fb; color: var(--ink);
+      border-radius: 11px; padding: 8px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .chip-btn.active { background: var(--rose-soft); border-color: #fbcfe8; color: var(--rose-deep); }
+
+    .dropdown-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
+    @media (max-width: 560px) { .dropdown-row { flex-direction: column; align-items: stretch; } }
+    .dropdown-controls { display: flex; gap: 6px; align-items: center; flex: 1.15; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-save {
+      flex: 1; border: none; border-radius: 14px; padding: 11px 14px;
+      background: linear-gradient(135deg, var(--rose-deep), var(--rose)); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-reset {
+      border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px;
+      background: #fafafa; color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .row-item:last-child { border-bottom: none; }
+    .row-main { font-weight: 700; font-size: 13px; }
+    .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metrics-inline { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .m-tag {
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #faf9fb; border: 1px solid var(--line); font-variant-numeric: tabular-nums;
+    }
+    .m-tag.pend { background: var(--amber-soft); border-color: #fde68a; color: var(--amber); }
+
+    .profile-card {
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(135deg, #fff7ed 0%, var(--rose-soft) 100%);
+      border: 1px solid #fbcfe8; border-radius: 18px; padding: 14px; margin-bottom: 12px;
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 16px; background: var(--rose); color: #fff;
+      font-weight: 900; font-size: 18px; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(24,24,27,0.48);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .sheet {
+      background: var(--paper); width: 100%; max-width: 520px;
+      border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px 20px 28px;
+    }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+      background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; z-index: 40; max-width: 90vw; text-align: center;
+    }
+
+    .dock {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 460px;
+      background: rgba(24,24,27,0.94); backdrop-filter: blur(10px); color: #fff;
+      border-radius: 999px; padding: 6px; display: flex; justify-content: space-around; gap: 4px;
+      box-shadow: 0 12px 30px rgba(24,24,27,0.25); z-index: 30;
+    }
+    .dock button {
+      flex: 1; background: transparent; color: #d4d4d8; border: none; border-radius: 999px;
+      padding: 9px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .dock button.active { background: var(--rose); color: #fff; }
+  </style>
+</head>
+<body>
+  <!-- ================= LOGIN ================= -->
+  <section id="loginView" class="login-shell">
+    <header class="login-hero">
+      <div class="brand-mark"><span class="brand-dot"></span><span>LMNS0 &bull; Staging Store Cilacap</span></div>
+      <h1 class="login-title">Portal Operasional</h1>
+      <p class="login-sub">Masuk menggunakan NIK dan password akun shift Anda</p>
+    </header>
+    <main class="auth-wrap">
+      <form class="auth-card" onsubmit="handleLogin(event)">
+        <div id="authError" class="alert hidden"></div>
+        <div class="field">
+          <label for="nikInput">NIK</label>
+          <div class="input-box"><input id="nikInput" type="text" inputmode="numeric" value="10082233" required /></div>
+        </div>
+        <div class="field">
+          <label for="passInput">Password</label>
+          <div class="input-box">
+            <input id="passInput" type="password" value="preview" required />
+            <button type="button" class="toggle-eye" id="btnTogglePass" onclick="togglePass()">Lihat</button>
+          </div>
+        </div>
+        <div class="meta-row">
+          <label class="check-label"><input type="checkbox" id="rememberNik" checked /><span>Ingat NIK</span></label>
+          <button type="button" class="link-btn" onclick="openHelpSheet()">Lupa password?</button>
+        </div>
+        <button type="submit" class="btn-primary">Masuk ke Dashboard</button>
+      </form>
+      <div class="auth-footer">Anteraja Cilacap &bull; SS Kab. Cilacap - Lomanis</div>
+    </main>
+  </section>
+
+  <!-- ================= APP SHELL ================= -->
+  <section id="appView" class="app-shell hidden">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-title" id="viewTitle">Ringkasan LMNS0</div>
+          <div class="hero-sub" id="roleSub">Akses Leader &bull; Staging Store Cilacap</div>
+        </div>
+        <div class="hero-actions">
+          <select id="roleSelect" class="icon-btn" aria-label="Pilih peran" onchange="changeRole(this.value)">
+            <option value="leader">Leader</option>
+            <option value="coordinator">Coordinator</option>
+            <option value="manager">Manager</option>
+            <option value="kurir">Kurir</option>
+            <option value="dw">DW</option>
+          </select>
+          <button id="btnSync" type="button" class="icon-btn" title="Sinkronkan data" onclick="runSync(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8" /><path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16" /><path d="M21 21v-5h-5" />
+            </svg>
+            <span>Sync</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- RINGKASAN KPI -->
+      <section id="v-ringkasan">
+        <div class="strip">
+          <button type="button" class="stat" onclick="jumpDelivery('Pending')">
+            <div class="stat-k">Pending</div><div class="stat-v warn">42</div><div class="stat-hint">Buka daftar &rarr;</div>
+          </button>
+          <button type="button" class="stat" onclick="jumpDelivery('Aging &ge; 3 Hari')">
+            <div class="stat-k">Aging &ge; 3 Hari</div><div class="stat-v bad">7</div><div class="stat-hint">Prioritas &rarr;</div>
+          </button>
+          <button type="button" class="stat" onclick="jumpDelivery('COD Tinggi')">
+            <div class="stat-k">COD Tinggi</div><div class="stat-v">11</div><div class="stat-hint">Cek COD &rarr;</div>
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3 class="card-title">Delivery</h3><span class="pill ok">SLA 96,8%</span></div>
+            <div class="code-chips">
+              <button type="button" class="code-chip op-204" onclick="jumpDelivery('OpCode 204')"><strong>204</strong> 14</button>
+              <button type="button" class="code-chip" onclick="jumpDelivery('OpCode 205')"><strong>205</strong> 19</button>
+              <button type="button" class="code-chip" onclick="jumpDelivery('OpCode 210')"><strong>210</strong> 9</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3 class="card-title">Pickup</h3><span class="pill warn">8 Menunggu</span></div>
+            <div class="code-chips">
+              <span class="code-chip"><strong>54</strong> 2</span><span class="code-chip"><strong>50</strong> 1</span>
+              <span class="code-chip"><strong>100</strong> 2</span><span class="code-chip"><strong>101</strong> 2</span>
+              <span class="code-chip"><strong>60</strong> 1</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" id="kpiProdTitle">Capaian Tim</h3>
+            <div class="seg" id="kpiPeriodSeg">
+              <button type="button" data-p="day" onclick="setPeriod('day')">Harian</button>
+              <button type="button" data-p="week" onclick="setPeriod('week')">Mingguan</button>
+              <button type="button" class="active" data-p="month" onclick="setPeriod('month')">Bulanan</button>
+            </div>
+          </div>
+          <div class="mini-4">
+            <div class="mini-box"><div class="mini-k">Delivery COD</div><div class="mini-v" id="kCod">0</div></div>
+            <div class="mini-box"><div class="mini-k">Non-COD</div><div class="mini-v" id="kNonCod">0</div></div>
+            <div class="mini-box"><div class="mini-k">Pickup</div><div class="mini-v" id="kPu">0</div></div>
+            <div class="mini-box"><div class="mini-k">Pending</div><div class="mini-v" id="kPend" style="color:var(--amber);">0</div></div>
+          </div>
+        </div>
+
+        <div class="card" id="kpiComplianceCard">
+          <div class="card-head"><h3 class="card-title">Sudah Mengisi Laporan</h3><span class="pill ok" id="kpiCompBadge">0 / 0</span></div>
+          <div class="progress-track"><div class="progress-fill" id="kpiCompBar" style="width:0%;"></div></div>
+          <div class="row-item" onclick="goTab('produktivitas')">
+            <div><div class="row-main" id="kpiMissingText">Belum mengisi (0 Orang)</div><div class="row-sub">Ketuk untuk buka tab Produktivitas &amp; salin rekap</div></div>
+            <span class="pill bad">Buka</span>
+          </div>
+        </div>
+
+        <div class="card" id="zoneCard">
+          <div class="card-head"><h3 class="card-title">Sebaran Zona</h3><span class="pill">Pilih Zona</span></div>
+          <div class="row-item" onclick="jumpDelivery('Zona PWK-TMR00')">
+            <div><div class="row-main">PWK-TMR00 &bull; Cilacap Selatan</div><div class="row-sub">Aging: 4 &bull; COD Tinggi: 6</div></div>
+            <span class="pill bad">14 pending</span>
+          </div>
+          <div class="row-item" onclick="jumpDelivery('Zona PWK-LMN00')">
+            <div><div class="row-main">PWK-LMN00 &bull; Cilacap Tengah</div><div class="row-sub">Aging: 2 &bull; COD Tinggi: 3</div></div>
+            <span class="pill warn">12 pending</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- DELIVERY -->
+      <section id="v-delivery" class="hidden">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Pantauan Delivery</h3><span class="pill bad" id="delFilterTag">Semua</span></div>
+          <div class="row-item" onclick="notify('Resi CM1234567890 disalin')">
+            <div><div class="row-main">CM1234567890 <span class="code-chip op-204" style="padding:2px 8px;"><strong>204</strong></span></div><div class="row-sub">PWK-TMR00 &bull; COD Rp 350.000</div></div>
+            <span class="pill bad">Aging 4 hari</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUKTIVITAS -->
+      <section id="v-produktivitas" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <input id="tglInput" type="date" class="span-m" onchange="renderProductivity()" />
+            <button type="button" class="chip-btn" onclick="setToday()">Hari Ini</button>
+            <select id="zoneFilter" onchange="renderProductivity()">
+              <option value="ALL">Semua Zona</option>
+              <option value="PWK-TMR00">PWK-TMR00</option>
+              <option value="PWK-LMN00">PWK-LMN00</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card" id="compliancePanel">
+          <div class="card-head">
+            <h3 class="card-title">Sudah Mengisi Laporan</h3>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="pill ok" id="compBadge">0 / 0</span>
+              <button type="button" class="chip-btn" onclick="copyWaRekap()">Salin Rekap</button>
+              <button type="button" class="chip-btn" id="btnToggleComp" onclick="toggleCompBody()">Sembunyi</button>
+            </div>
+          </div>
+          <div id="compBody">
+            <div class="dropdown-row">
+              <div><div class="row-main" style="color:var(--crimson);">Belum mengisi <span id="missingCount">(0)</span></div><div class="row-sub">Pilih personel lalu tekan Isi</div></div>
+              <div class="dropdown-controls">
+                <select id="missingSelect"></select>
+                <button type="button" class="chip-btn active" onclick="loadFromDropdown('missingSelect')">Isi</button>
+              </div>
+            </div>
+            <div class="dropdown-row">
+              <div><div class="row-main" style="color:var(--emerald);">Sudah mengisi <span id="doneCount">(0)</span></div><div class="row-sub">Pilih untuk koreksi (upsert)</div></div>
+              <div class="dropdown-controls">
+                <select id="doneSelect"></select>
+                <button type="button" class="chip-btn" onclick="loadFromDropdown('doneSelect')">Edit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title" id="breakdownTitle">Produktivitas Satria</h3>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <div class="seg" id="prodPeriodSeg">
+                <button type="button" data-p="day" onclick="setPeriod('day')">Harian</button>
+                <button type="button" data-p="week" onclick="setPeriod('week')">Mingguan</button>
+                <button type="button" class="active" data-p="month" onclick="setPeriod('month')">Bulanan</button>
+              </div>
+              <select id="limitSelect" style="width:auto;padding:6px 10px;font-size:11.5px;" onchange="renderProductivity()">
+                <option value="5">Top 5</option>
+                <option value="10">Top 10</option>
+                <option value="ALL">Semua</option>
+              </select>
+            </div>
+          </div>
+          <div id="breakdownList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Form Laporan Harian</h3><span class="pill warn" id="modeBadge">Baru</span></div>
+          <div class="form-grid">
+            <div class="field full"><label for="nikSelect">Personel (NIK - Nama - Zona)</label><select id="nikSelect" onchange="syncFormWithKey()"></select></div>
+            <div class="field"><label for="fNonCod">1. Delivery Non-COD</label><input id="fNonCod" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="fCod">2. Delivery COD</label><input id="fCod" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="fPu">3. Pickup Sukses</label><input id="fPu" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="fPendDel">4. Pending Delivery</label><input id="fPendDel" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="fPendPu">5. Pending Pickup</label><input id="fPendPu" type="number" min="0" value="0" /></div>
+            <div class="field"><label for="fZona">Zona Aktif</label><input id="fZona" type="text" readonly /></div>
+            <div class="field full"><label for="fAlasan">6. Alasan / Catatan Kendala</label><textarea id="fAlasan"></textarea></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-save" id="btnSave" onclick="saveUpsert()">Simpan Laporan</button>
+            <button type="button" class="btn-reset" onclick="resetInputs()">Reset</button>
+          </div>
+          <div class="row-sub" id="lastUpsertInfo" style="margin-top:8px;">Kunci unik: (tanggal, nik)</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Rekap Tersimpan (Tanggal Dipilih)</h3><span class="pill" id="recCount">0 data</span></div>
+          <div id="recordsList"></div>
+        </div>
+      </section>
+
+      <!-- PROFIL -->
+      <section id="v-profil" class="hidden">
+        <div class="profile-card">
+          <div class="avatar">AW</div>
+          <div>
+            <div class="row-main">AGUS WIDANANG RAHARJO</div>
+            <div class="row-sub" id="profSub">Leader &bull; LMNS0 - SS Kab. Cilacap - Lomanis</div>
+          </div>
+        </div>
+        <div class="card">
+          <button type="button" class="btn-reset" style="width:100%;color:var(--crimson);border-color:#fecdd3;background:var(--crimson-soft);" onclick="logout()">Keluar dari Portal</button>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+    <nav class="dock">
+      <button id="dock-ringkasan" class="active" onclick="goTab('ringkasan')">Ringkasan</button>
+      <button id="dock-delivery" onclick="goTab('delivery')">Delivery</button>
+      <button id="dock-produktivitas" onclick="goTab('produktivitas')">Produktivitas</button>
+      <button id="dock-profil" onclick="goTab('profil')">Profil</button>
+    </nav>
+  </section>
+
+  <div id="helpBackdrop" class="backdrop hidden" onclick="if(event.target===this)closeHelpSheet()">
+    <div class="sheet">
+      <div class="card-head"><h3 class="card-title">Bantuan Akses</h3><button type="button" class="chip-btn" onclick="closeHelpSheet()">Tutup</button></div>
+      <p class="row-sub">Hubungi Leader atau Coordinator LMNS0 Cilacap untuk reset password.</p>
+    </div>
+  </div>
+
+  <script>
+    const STAFF = [
+      { nik: '10082233', nama: 'Lily Ragil Saputro', zona: 'PWK-TMR00' },
+      { nik: '10082241', nama: 'Natalia Kristanto', zona: 'PWK-LMN00' },
+      { nik: '10082250', nama: 'Rusmanto', zona: 'PWK-TMR00' },
+      { nik: '10082268', nama: 'Tirto Rohadin', zona: 'PWK-LMN00' }
+    ];
+
+    const ROLE_RULES = {
+      leader:      { label: 'Leader',      canDelivery: true,  isTeam: true },
+      coordinator: { label: 'Coordinator', canDelivery: true,  isTeam: true },
+      manager:     { label: 'Manager',     canDelivery: true,  isTeam: true },
+      kurir:       { label: 'Kurir',       canDelivery: false, isTeam: false },
+      dw:          { label: 'DW',          canDelivery: false, isTeam: false }
+    };
+
+    let currentRole = 'leader';
+    let activeNik = '10082233';
+    let period = 'month';
+
+    function offsetDate(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().slice(0, 10);
+    }
+
+    let records = [
+      { tanggal: offsetDate(0), nik: '10082233', nonCod: 38, cod: 14, pu: 12, pendDel: 3, pendPu: 0, alasan: '' },
+      { tanggal: offsetDate(0), nik: '10082241', nonCod: 31, cod: 19, pu: 8, pendDel: 1, pendPu: 1, alasan: '' },
+      { tanggal: offsetDate(2), nik: '10082233', nonCod: 34, cod: 16, pu: 10, pendDel: 2, pendPu: 0, alasan: '' },
+      { tanggal: offsetDate(2), nik: '10082250', nonCod: 29, cod: 12, pu: 9, pendDel: 4, pendPu: 1, alasan: '' },
+      { tanggal: offsetDate(5), nik: '10082268', nonCod: 26, cod: 11, pu: 7, pendDel: 2, pendPu: 0, alasan: '' },
+      { tanggal: offsetDate(14), nik: '10082233', nonCod: 40, cod: 18, pu: 14, pendDel: 1, pendPu: 0, alasan: '' },
+      { tanggal: offsetDate(18), nik: '10082241', nonCod: 36, cod: 15, pu: 11, pendDel: 0, pendPu: 0, alasan: '' }
+    ];
+
+    function todayStr() { return offsetDate(0); }
+    function setToday() { document.getElementById('tglInput').value = todayStr(); renderProductivity(); }
+
+    function togglePass() {
+      const inp = document.getElementById('passInput');
+      const btn = document.getElementById('btnTogglePass');
+      const hide = inp.type === 'password';
+      inp.type = hide ? 'text' : 'password';
+      btn.textContent = hide ? 'Sembunyi' : 'Lihat';
+    }
+    function openHelpSheet() { document.getElementById('helpBackdrop').classList.remove('hidden'); }
+    function closeHelpSheet() { document.getElementById('helpBackdrop').classList.add('hidden'); }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      activeNik = document.getElementById('nikInput').value.trim() || '10082233';
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      setToday();
+      initNikSelect();
+      applyRole();
+      renderProductivity();
+      goTab('ringkasan');
+    }
+
+    function logout() {
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function goTab(tab) {
+      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
+      if (tab === 'delivery' && !rule.canDelivery) {
+        notify('Menu Delivery hanya untuk Leader, Coordinator, dan Manager');
+        tab = 'ringkasan';
+      }
+      const titles = {
+        ringkasan: 'Ringkasan LMNS0',
+        delivery: 'Pantauan Delivery',
+        produktivitas: 'Produktivitas LMNS0',
+        profil: 'Profil & Panduan'
+      };
+      ['ringkasan','delivery','produktivitas','profil'].forEach(k => {
+        document.getElementById('v-' + k).classList.toggle('hidden', k !== tab);
+        document.getElementById('dock-' + k).classList.toggle('active', k === tab);
+      });
+      document.getElementById('viewTitle').textContent = titles[tab];
+    }
+
+    function jumpDelivery(filterName) {
+      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
+      if (!rule.canDelivery) {
+        goTab('produktivitas');
+        notify('Akses Delivery dibatasi; dialihkan ke Produktivitas');
+        return;
+      }
+      document.getElementById('delFilterTag').textContent = filterName;
+      goTab('delivery');
+      notify('Filter aktif: ' + filterName);
+    }
+
+    function setPeriod(p) {
+      period = p;
+      document.querySelectorAll('#kpiPeriodSeg button, #prodPeriodSeg button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.p === p);
+      });
+      renderProductivity();
+    }
+
+    function inPeriod(tglStr, anchorStr) {
+      const anchor = new Date(anchorStr + 'T00:00:00');
+      const cur = new Date(tglStr + 'T00:00:00');
+      const diffDays = (anchor - cur) / 86400000;
+      if (period === 'day') return tglStr === anchorStr;
+      if (period === 'week') return diffDays >= 0 && diffDays < 7;
+      return cur.getFullYear() === anchor.getFullYear() && cur.getMonth() === anchor.getMonth();
+    }
+
+    function applyRole() {
+      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
+      document.getElementById('dock-delivery')?.classList.toggle('hidden', !rule.canDelivery);
+      const delView = document.getElementById('v-delivery');
+      if (!rule.canDelivery && delView && !delView.classList.contains('hidden')) {
+        goTab('ringkasan');
+      }
+      ['kpiComplianceCard', 'zoneCard', 'compliancePanel', 'zoneFilter'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('hidden', !rule.isTeam);
+      });
+      const sel = document.getElementById('roleSelect');
+      if (sel) sel.value = currentRole;
+      document.getElementById('roleSub').textContent = rule.isTeam
+        ? `Akses ${rule.label} • Staging Store Cilacap`
+        : `Akses ${rule.label} • Cakupan Sendiri`;
+      document.getElementById('kpiProdTitle').textContent = rule.isTeam ? 'Capaian Tim' : 'Capaian Saya';
+      document.getElementById('breakdownTitle').textContent = rule.isTeam ? 'Produktivitas Satria' : 'Riwayat Produktivitas Saya';
+      document.getElementById('profSub').textContent = `${rule.label} • LMNS0 - SS Kab. Cilacap - Lomanis`;
+    }
+
+    function changeRole(nextRole) {
+      currentRole = ROLE_RULES[nextRole] ? nextRole : 'kurir';
+      applyRole();
+      initNikSelect();
+      renderProductivity();
+      notify('Peran aktif: ' + ROLE_RULES[currentRole].label);
+    }
+
+    function initNikSelect() {
+      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
+      const sel = document.getElementById('nikSelect');
+      const list = rule.isTeam ? STAFF : STAFF.filter(s => s.nik === activeNik);
+      sel.innerHTML = (list.length ? list : STAFF).map(s => `<option value="${s.nik}">${s.nik} - ${s.nama} (${s.zona})</option>`).join('');
+      syncFormWithKey();
+    }
+
+    function findRecord(tgl, nik) { return records.find(r => r.tanggal === tgl && r.nik === nik) || null; }
+
+    function syncFormWithKey() {
+      const tgl = document.getElementById('tglInput').value || todayStr();
+      const nik = document.getElementById('nikSelect').value;
+      const st = STAFF.find(s => s.nik === nik);
+      document.getElementById('fZona').value = st ? st.zona : 'PWK-TMR00';
+      const ex = findRecord(tgl, nik);
+      const badge = document.getElementById('modeBadge');
+      const btn = document.getElementById('btnSave');
+      if (ex) {
+        badge.textContent = 'Mode Edit (Upsert)'; badge.className = 'pill ok'; btn.textContent = 'Perbarui Laporan';
+        document.getElementById('fNonCod').value = ex.nonCod; document.getElementById('fCod').value = ex.cod;
+        document.getElementById('fPu').value = ex.pu; document.getElementById('fPendDel').value = ex.pendDel;
+        document.getElementById('fPendPu').value = ex.pendPu; document.getElementById('fAlasan').value = ex.alasan || '';
+      } else {
+        badge.textContent = 'Baru'; badge.className = 'pill warn'; btn.textContent = 'Simpan Laporan';
+        resetInputs(false);
+      }
+    }
+
+    function resetInputs(showToast = true) {
+      ['fNonCod','fCod','fPu','fPendDel','fPendPu'].forEach(id => document.getElementById(id).value = 0);
+      document.getElementById('fAlasan').value = '';
+      if (showToast) notify('Form direset');
+    }
+
+    function saveUpsert() {
+      const tanggal = document.getElementById('tglInput').value || todayStr();
+      const nik = document.getElementById('nikSelect').value;
+      const payload = {
+        tanggal, nik,
+        nonCod: Math.max(0, Number(document.getElementById('fNonCod').value || 0)),
+        cod: Math.max(0, Number(document.getElementById('fCod').value || 0)),
+        pu: Math.max(0, Number(document.getElementById('fPu').value || 0)),
+        pendDel: Math.max(0, Number(document.getElementById('fPendDel').value || 0)),
+        pendPu: Math.max(0, Number(document.getElementById('fPendPu').value || 0)),
+        alasan: document.getElementById('fAlasan').value.trim()
+      };
+      const idx = records.findIndex(r => r.tanggal === tanggal && r.nik === nik);
+      if (idx >= 0) records[idx] = payload; else records.push(payload);
+      const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('lastUpsertInfo').textContent = `Tersimpan ${jam} • Kunci (${tanggal}, ${nik})`;
+      notify('Data tersimpan (upsert)');
+      renderProductivity();
+      syncFormWithKey();
+    }
+
+    function loadFromDropdown(selectId) {
+      const nik = document.getElementById(selectId).value;
+      if (!nik) return notify('Tidak ada personel pada pilihan ini');
+      document.getElementById('nikSelect').value = nik;
+      syncFormWithKey();
+      window.scrollTo({ top: 320, behavior: 'smooth' });
+    }
+
+    function renderProductivity() {
+      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
+      const tgl = document.getElementById('tglInput').value || todayStr();
+      const zone = document.getElementById('zoneFilter').value;
+      const limitVal = document.getElementById('limitSelect').value;
+
+      const scoped = STAFF.filter(s => (rule.isTeam || s.nik === activeNik) && (zone === 'ALL' || s.zona === zone));
+      const dayRecs = records.filter(r => r.tanggal === tgl && scoped.some(s => s.nik === r.nik));
+      const doneSet = new Set(dayRecs.map(r => r.nik));
+      const missing = scoped.filter(s => !doneSet.has(s.nik));
+      const done = scoped.filter(s => doneSet.has(s.nik));
+
+      document.getElementById('compBadge').textContent = `${done.length} / ${scoped.length}`;
+      document.getElementById('kpiCompBadge').textContent = `${done.length} / ${scoped.length}`;
+      document.getElementById('kpiMissingText').textContent = `Belum mengisi (${missing.length} Orang)`;
+      document.getElementById('kpiCompBar').style.width = `${scoped.length ? Math.round((done.length / scoped.length) * 100) : 0}%`;
+
+      document.getElementById('missingCount').textContent = `(${missing.length})`;
+      document.getElementById('doneCount').textContent = `(${done.length})`;
+      document.getElementById('missingSelect').innerHTML = missing.length
+        ? missing.map(s => `<option value="${s.nik}">${s.nama} — ${s.zona}</option>`).join('')
+        : '<option value="">Semua sudah mengisi</option>';
+      document.getElementById('doneSelect').innerHTML = done.length
+        ? done.map(s => `<option value="${s.nik}">${s.nama} — ${s.zona}</option>`).join('')
+        : '<option value="">Belum ada laporan</option>';
+
+      const periodRecs = records.filter(r => scoped.some(s => s.nik === r.nik) && inPeriod(r.tanggal, tgl));
+      const sum = periodRecs.reduce((acc, r) => {
+        acc.cod += r.cod; acc.nonCod += r.nonCod; acc.pu += r.pu; acc.pend += r.pendDel + r.pendPu;
+        return acc;
+      }, { cod: 0, nonCod: 0, pu: 0, pend: 0 });
+      document.getElementById('kCod').textContent = sum.cod;
+      document.getElementById('kNonCod').textContent = sum.nonCod;
+      document.getElementById('kPu').textContent = sum.pu;
+      document.getElementById('kPend').textContent = sum.pend;
+
+      const bList = document.getElementById('breakdownList');
+      if (rule.isTeam) {
+        const rows = scoped.map(s => {
+          const rs = periodRecs.filter(r => r.nik === s.nik);
+          const cod = rs.reduce((a, b) => a + b.cod, 0);
+          const nonCod = rs.reduce((a, b) => a + b.nonCod, 0);
+          const pu = rs.reduce((a, b) => a + b.pu, 0);
+          const pend = rs.reduce((a, b) => a + b.pendDel + b.pendPu, 0);
+          return { ...s, cod, nonCod, pu, pend, total: cod + nonCod + pu };
+        }).sort((a, b) => b.total - a.total);
+        const limited = limitVal === 'ALL' ? rows : rows.slice(0, Number(limitVal));
+        bList.innerHTML = limited.map(r => `
+          <div class="row-item" onclick="document.getElementById('nikSelect').value='${r.nik}';syncFormWithKey();">
+            <div>
+              <div class="row-main">${r.nama} <span class="pill">${r.zona}</span></div>
+              <div class="metrics-inline">
+                <span class="m-tag">COD ${r.cod}</span><span class="m-tag">Non-COD ${r.nonCod}</span>
+                <span class="m-tag">Pickup ${r.pu}</span><span class="m-tag pend">Pending ${r.pend}</span>
+              </div>
+            </div>
+            <span class="pill ok">Total ${r.total}</span>
+          </div>`).join('');
+      } else {
+        const sorted = [...periodRecs].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        const limited = limitVal === 'ALL' ? sorted : sorted.slice(0, Number(limitVal));
+        bList.innerHTML = limited.length ? limited.map(r => `
+          <div class="row-item" onclick="document.getElementById('tglInput').value='${r.tanggal}';syncFormWithKey();">
+            <div>
+              <div class="row-main">${r.tanggal}</div>
+              <div class="metrics-inline">
+                <span class="m-tag">COD ${r.cod}</span><span class="m-tag">Non-COD ${r.nonCod}</span>
+                <span class="m-tag">Pickup ${r.pu}</span><span class="m-tag pend">Pending ${r.pendDel + r.pendPu}</span>
+              </div>
+            </div>
+            <span class="pill ok">Total ${r.cod + r.nonCod + r.pu}</span>
+          </div>`).join('') : '<div class="row-sub">Belum ada data pada periode ini.</div>';
+      }
+
+      document.getElementById('recCount').textContent = `${dayRecs.length} data`;
+      document.getElementById('recordsList').innerHTML = dayRecs.length
+        ? dayRecs.map(r => {
+            const s = STAFF.find(x => x.nik === r.nik) || { nama: r.nik, zona: '-' };
+            return `<div class="row-item" onclick="document.getElementById('nikSelect').value='${r.nik}';syncFormWithKey();">
+              <div><div class="row-main">${s.nama} <span class="pill">${s.zona}</span></div>
+              <div class="row-sub">COD ${r.cod} &bull; Non-COD ${r.nonCod} &bull; PU ${r.pu} &bull; Pend ${r.pendDel + r.pendPu}</div></div>
+              <span class="chip-btn">Edit</span></div>`;
+          }).join('')
+        : '<div class="row-sub">Belum ada rekap tersimpan untuk tanggal ini.</div>';
+    }
+
+    function copyWaRekap() {
+      const tgl = document.getElementById('tglInput').value || todayStr();
+      const missing = STAFF.filter(s => !findRecord(tgl, s.nik)).map(s => `- ${s.nama} (${s.zona})`);
+      navigator.clipboard?.writeText(`Rekap Laporan LMNS0 (${tgl})\nBelum mengisi (${missing.length}):\n${missing.join('\n') || '- Lengkap'}`).catch(() => {});
+      notify('Rekap WA disalin');
+    }
+
+    function toggleCompBody() {
+      const body = document.getElementById('compBody');
+      const btn = document.getElementById('btnToggleComp');
+      const hidden = body.classList.toggle('hidden');
+      btn.textContent = hidden ? 'Tampil' : 'Sembunyi';
+    }
+
+    function runSync(btn) {
+      if (btn.classList.contains('is-syncing')) return;
+      btn.classList.add('is-syncing');
+      notify('Menyinkronkan data...');
+      setTimeout(() => { btn.classList.remove('is-syncing'); renderProductivity(); notify('Data berhasil disinkronkan'); }, 850);
+    }
+
+    function notify(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(notify._t); notify._t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    /* Auto-login pratinjau */
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    setToday();
+    initNikSelect();
+    applyRole();
+    renderProductivity();
+  </script>
+</body>
+</html>
