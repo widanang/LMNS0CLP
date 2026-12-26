@@ -80,26 +80,47 @@
     .hidden { display: none !important; }
 
     /* ================= LOGIN ================= */
-    .login-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+    .login-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    }
     .login-hero {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
       background: linear-gradient(155deg, var(--rose-deep) 0%, var(--rose) 62%, #f472b6 100%);
-      color: #fff; padding: 36px 22px 68px;
-      border-bottom-left-radius: 34px; border-bottom-right-radius: 34px; text-align: center;
+      color: #fff;
+      padding: 26px 20px 28px;
+      border-radius: 28px;
+      text-align: center;
       position: relative;
+      box-shadow: 0 14px 32px rgba(157, 23, 77, 0.22);
     }
     .login-theme-btn {
-      position: absolute; top: 14px; right: 14px;
+      position: absolute;
+      top: 12px;
+      right: 12px;
     }
     .brand-mark {
       display: inline-flex; align-items: center; gap: 8px;
       background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
-      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-bottom: 14px;
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-bottom: 12px;
     }
     .brand-dot { width: 8px; height: 8px; border-radius: 999px; background: #fde047; }
     .login-title { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.03em; }
     .login-sub { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
 
-    .auth-wrap { width: 100%; max-width: 420px; margin: -42px auto 0; padding: 0 16px 28px; flex: 1; }
+    .auth-wrap {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 0;
+      flex: 0 0 auto;
+    }
     .auth-card {
       background: var(--paper); border: 1px solid var(--line); border-radius: 26px;
       padding: 22px 20px; box-shadow: 0 16px 38px rgba(0,0,0,0.1);
@@ -125,17 +146,34 @@
       background: linear-gradient(135deg, var(--rose-deep), var(--rose));
       color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
     }
+    .btn-primary:disabled { opacity: 0.7; cursor: wait; }
     .alert {
       background: var(--crimson-soft); border: 1px solid var(--crimson-border); color: var(--crimson);
-      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600; margin-top: 12px;
     }
     .auth-footer { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
 
+    @media (max-width: 480px) {
+      .login-shell {
+        gap: 14px;
+        padding: calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
+      }
+      .login-hero {
+        padding: 22px 16px 24px;
+        border-radius: 24px;
+      }
+      .login-title { font-size: 21px; }
+      .login-sub { font-size: 12px; }
+      .auth-card { padding: 18px 16px; border-radius: 22px; }
+      .input-box input { height: 44px; }
+      .btn-primary { height: 46px; }
+    }
+
     /* ================= APP SHELL ================= */
-    .app-shell { padding-bottom: 108px; }
+    .app-shell { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
     .hero {
       background: linear-gradient(155deg, var(--rose-deep) 0%, var(--rose) 62%, #f472b6 100%);
-      color: #fff; padding: 18px 18px 36px;
+      color: #fff; padding: calc(18px + env(safe-area-inset-top)) 18px 36px;
       border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
     }
     .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -285,17 +323,17 @@
     }
     .sheet {
       background: var(--paper); width: 100%; max-width: 520px;
-      border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px 20px 28px;
+      border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px 20px calc(28px + env(safe-area-inset-bottom));
     }
 
     .toast {
-      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%);
       background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px;
       font-size: 12px; font-weight: 700; z-index: 40; max-width: 90vw; text-align: center;
     }
 
     .dock {
-      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
       width: calc(100% - 28px); max-width: 460px;
       background: var(--dock-bg); backdrop-filter: blur(10px); color: #fff;
       border-radius: 999px; padding: 6px; display: flex; justify-content: space-around; gap: 4px;
@@ -319,15 +357,16 @@
     </header>
     <main class="auth-wrap">
       <form class="auth-card" onsubmit="handleLogin(event)">
-        <div id="authError" class="alert hidden"></div>
         <div class="field">
           <label for="nikInput">NIK</label>
-          <div class="input-box"><input id="nikInput" type="text" inputmode="numeric" placeholder="Contoh: 10082233" required /></div>
+          <div class="input-box">
+            <input id="nikInput" type="text" inputmode="numeric" autocomplete="username" placeholder="Contoh: 10082233" oninput="hideAuthError()" required />
+          </div>
         </div>
         <div class="field">
           <label for="passInput">Password</label>
           <div class="input-box">
-            <input id="passInput" type="password" placeholder="Masukkan password" required />
+            <input id="passInput" type="password" autocomplete="current-password" placeholder="Masukkan password" oninput="hideAuthError()" required />
             <button type="button" class="toggle-eye" id="btnTogglePass" onclick="togglePass()">Lihat</button>
           </div>
         </div>
@@ -336,6 +375,7 @@
           <button type="button" class="link-btn" onclick="openHelpSheet()">Lupa password?</button>
         </div>
         <button id="btnLogin" type="submit" class="btn-primary">Masuk ke Dashboard</button>
+        <div id="authError" class="alert hidden" role="alert" aria-live="polite"></div>
       </form>
       <div class="auth-footer">Anteraja Cilacap &bull; SS Kab. Cilacap - Lomanis</div>
     </main>
@@ -561,9 +601,9 @@
   </div>
 
   <script>
-    // GANTI dengan anon/public key asli dari Supabase -> Project Settings -> API
+    // GANTI dengan Legacy anon/public key (JWT eyJ...) dari Supabase -> Project Settings -> API Keys
     const SUPABASE_URL = 'https://hfcvsjoktnkemtvclyju.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_xgsJ30RVV9XouqsPfvHZng_aLcFjuG3';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmY3Zzam9rdG5rZW10dmNseWp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzQ0ODgsImV4cCI6MjExMzg1MDQ4OH0.7tux0zdscHWxNlLUN4P4tC80pFB-RjVcj5B41DhITyg';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const THEME_KEY = 'lmns0_theme';
@@ -581,6 +621,7 @@
     let staffList = [];
     let records = [];
     let period = 'month';
+    let isEnteringApp = false;
 
     function getTheme() {
       return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -614,62 +655,117 @@
     function openHelpSheet() { document.getElementById('helpBackdrop').classList.remove('hidden'); }
     function closeHelpSheet() { document.getElementById('helpBackdrop').classList.add('hidden'); }
 
+    function hideAuthError() {
+      document.getElementById('authError')?.classList.add('hidden');
+    }
+
+    function formatAuthError(msg) {
+      const raw = String(msg || '').toLowerCase();
+      if (raw.includes('invalid login credentials')) {
+        return 'NIK atau password salah. Periksa kembali atau hubungi Leader/Coordinator LMNS0 Cilacap.';
+      }
+      if (raw.includes('email rate limit') || raw.includes('rate limit')) {
+        return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+      }
+      return msg || 'Login gagal. Periksa kembali NIK dan password Anda.';
+    }
+
     function showAuthError(msg) {
       const el = document.getElementById('authError');
-      el.textContent = msg;
+      el.textContent = formatAuthError(msg);
       el.classList.remove('hidden');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function initials(name) {
       return (name || 'LM').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'LM';
     }
 
+    async function resolveEmailByNik(nik) {
+      const cleanNik = String(nik || '').trim();
+      if (!cleanNik) return null;
+      const { data, error } = await sb.rpc('resolve_login_email', { p_nik: cleanNik });
+      if (!error && typeof data === 'string' && data.trim()) {
+        return data.trim();
+      }
+      return `${cleanNik}@lmns0.local`;
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
-      document.getElementById('authError').classList.add('hidden');
+      const btn = document.getElementById('btnLogin');
+      hideAuthError();
+
       const nik = document.getElementById('nikInput').value.trim();
       const password = document.getElementById('passInput').value;
+      if (!nik || !password) {
+        showAuthError('NIK dan password wajib diisi.');
+        return;
+      }
+
       if (document.getElementById('rememberNik').checked) {
         try { localStorage.setItem('lmns0_last_nik', nik); } catch (_) {}
       }
-      const { data, error } = await sb.auth.signInWithPassword({ email: `${nik}@lmns0.local`, password });
-      if (error) {
-        showAuthError(error.message || 'Login gagal.');
-        return;
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa akun...';
+
+      try {
+        const email = await resolveEmailByNik(nik);
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          showAuthError(error.message || 'NIK atau password salah.');
+          return;
+        }
+        if (data?.user) {
+          await enterApp(data.user);
+        }
+      } catch (err) {
+        showAuthError(err?.message || 'Terjadi gangguan saat login.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk ke Dashboard';
       }
-      await enterApp(data.user);
     }
 
     async function enterApp(user) {
-      currentUser = user;
-      const { data: profile, error } = await sb
-        .from('profiles')
-        .select('id, nik, nama, zona, role')
-        .eq('id', user.id)
-        .single();
+      if (isEnteringApp || !user) return;
+      isEnteringApp = true;
+      try {
+        currentUser = user;
+        const { data: profile, error } = await sb
+          .from('profiles')
+          .select('id, nik, nama, zona, role')
+          .eq('id', user.id)
+          .single();
 
-      if (error || !profile) {
-        await sb.auth.signOut();
-        document.getElementById('appView').classList.add('hidden');
-        document.getElementById('loginView').classList.remove('hidden');
-        showAuthError('Profil belum terhubung di tabel profiles.');
-        return;
+        if (error || !profile) {
+          await sb.auth.signOut();
+          document.getElementById('appView').classList.add('hidden');
+          document.getElementById('loginView').classList.remove('hidden');
+          showAuthError('Profil belum terhubung di tabel profiles.');
+          return;
+        }
+
+        activeProfile = profile;
+        currentRole = (profile.role || 'kurir').toLowerCase();
+        if (!ROLE_RULES[currentRole]) currentRole = 'kurir';
+
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        setToday();
+        applyRole();
+        goTab('ringkasan');
+        await syncAll();
+      } finally {
+        isEnteringApp = false;
       }
-
-      activeProfile = profile;
-      currentRole = (profile.role || 'kurir').toLowerCase();
-      if (!ROLE_RULES[currentRole]) currentRole = 'kurir';
-
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      setToday();
-      applyRole();
-      goTab('ringkasan');
-      await syncAll();
     }
 
     async function logout() {
       await sb.auth.signOut();
+      currentUser = null;
+      activeProfile = null;
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
@@ -825,10 +921,11 @@
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
       const tanggal = document.getElementById('tglInput').value || todayStr();
       const nik = rule.isTeam ? document.getElementById('nikSelect').value : activeProfile.nik;
+      const targetStaff = staffList.find(s => s.nik === String(nik));
       const payload = {
         tanggal,
-        nik,
-        user_id: currentUser.id,
+        nik: String(nik),
+        user_id: targetStaff?.id || currentUser.id,
         non_cod: Math.max(0, Number(document.getElementById('fNonCod').value || 0)),
         cod: Math.max(0, Number(document.getElementById('fCod').value || 0)),
         pickup: Math.max(0, Number(document.getElementById('fPu').value || 0)),
@@ -1006,6 +1103,12 @@
       const savedNik = localStorage.getItem('lmns0_last_nik');
       if (savedNik) document.getElementById('nikInput').value = savedNik;
     } catch (_) {}
+
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session?.user && !activeProfile) {
+        enterApp(session.user);
+      }
+    });
 
     sb.auth.getSession().then(({ data }) => {
       if (data?.session?.user) {
