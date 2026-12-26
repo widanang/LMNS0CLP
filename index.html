@@ -638,12 +638,28 @@
     }
     function toggleTheme() { applyTheme(getTheme() === 'dark' ? 'light' : 'dark'); }
 
-    function todayStr() { return new Date().toISOString().slice(0, 10); }
-    function setToday() {
-      document.getElementById('tglInput').value = todayStr();
-      renderProductivity();
-      syncFormWithKey();
-    }
+    const APP_TZ = 'Asia/Jakarta';
+
+function todayStr() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: APP_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date());
+}
+
+function parseIsoDateUtc(ymd) {
+  const [y, m, d] = String(ymd).split('-').map(Number);
+  return Date.UTC(y, (m || 1) - 1, d || 1);
+}
+
+function setToday() {
+  document.getElementById('tglInput').value = todayStr();
+  renderProductivity();
+  syncFormWithKey();
+}
+
 
     function togglePass() {
       const inp = document.getElementById('passInput');
