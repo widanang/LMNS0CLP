@@ -950,10 +950,10 @@
         nik: String(r.nik || '').trim(),
         nonCod: Number(r.non_cod || 0),
         cod: Number(r.cod || 0),
-        pu: Number(r.pickup || 0),
-        pendDel: Number(r.pending_delivery || 0),
-        pendPu: Number(r.pending_pickup || 0),
-        alasan: r.catatan || ''
+        pu: Number(r.pu || 0),
+        pendDel: Number(r.pend_del || 0),
+        pendPu: Number(r.pend_pu || 0),
+        alasan: r.alasan || ''
       };
     }
 
@@ -966,9 +966,9 @@
         : sb.from('profiles').select('id, nik, nama, zona, role').eq('id', currentUser.id);
 
       const prodReq = rule.isTeam
-        ? sb.from('productivity_daily').select('*').order('tanggal', { ascending: false }).limit(300)
+        ? sb.from('productivity_daily').select('tanggal, nik, non_cod, cod, pu, pend_del, pend_pu, alasan, updated_at').order('tanggal', { ascending: false }).limit(300)
         : sb.from('productivity_daily')
-            .select('*')
+            .select('tanggal, nik, non_cod, cod, pu, pend_del, pend_pu, alasan, updated_at')
             .eq('nik', cleanNik)
             .order('tanggal', { ascending: false })
             .limit(180);
@@ -1029,10 +1029,11 @@
         nik: String(nik).trim(),
         non_cod: Math.max(0, Number(document.getElementById('fNonCod').value || 0)),
         cod: Math.max(0, Number(document.getElementById('fCod').value || 0)),
-        pickup: Math.max(0, Number(document.getElementById('fPu').value || 0)),
-        pending_delivery: Math.max(0, Number(document.getElementById('fPendDel').value || 0)),
-        pending_pickup: Math.max(0, Number(document.getElementById('fPendPu').value || 0)),
-        catatan: document.getElementById('fAlasan').value.trim() || null
+        pu: Math.max(0, Number(document.getElementById('fPu').value || 0)),
+        pend_del: Math.max(0, Number(document.getElementById('fPendDel').value || 0)),
+        pend_pu: Math.max(0, Number(document.getElementById('fPendPu').value || 0)),
+        alasan: document.getElementById('fAlasan').value.trim() || null,
+        updated_at: new Date().toISOString()
       };
 
       const { error } = await sb.from('productivity_daily').upsert(payload, { onConflict: 'tanggal,nik' });
