@@ -969,7 +969,7 @@
         ? sb.from('productivity_daily').select('*').order('tanggal', { ascending: false }).limit(300)
         : sb.from('productivity_daily')
             .select('*')
-            .or(`user_id.eq.${currentUser.id},nik.eq.${cleanNik}`)
+            .eq('nik', cleanNik)
             .order('tanggal', { ascending: false })
             .limit(180);
 
@@ -1024,11 +1024,9 @@
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
       const tanggal = document.getElementById('tglInput').value || todayStr();
       const nik = rule.isTeam ? document.getElementById('nikSelect').value : activeProfile.nik;
-      const targetStaff = staffList.find(s => s.nik === String(nik).trim());
       const payload = {
         tanggal,
         nik: String(nik).trim(),
-        user_id: targetStaff?.id || currentUser.id,
         non_cod: Math.max(0, Number(document.getElementById('fNonCod').value || 0)),
         cod: Math.max(0, Number(document.getElementById('fCod').value || 0)),
         pickup: Math.max(0, Number(document.getElementById('fPu').value || 0)),
