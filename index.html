@@ -100,11 +100,7 @@
       position: relative;
       box-shadow: 0 14px 32px rgba(157, 23, 77, 0.22);
     }
-    .login-theme-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-    }
+    .login-theme-btn { position: absolute; top: 12px; right: 12px; }
     .brand-mark {
       display: inline-flex; align-items: center; gap: 8px;
       background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
@@ -114,13 +110,7 @@
     .login-title { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.03em; }
     .login-sub { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
 
-    .auth-wrap {
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto;
-      padding: 0;
-      flex: 0 0 auto;
-    }
+    .auth-wrap { width: 100%; max-width: 420px; margin: 0 auto; }
     .auth-card {
       background: var(--paper); border: 1px solid var(--line); border-radius: 26px;
       padding: 22px 20px; box-shadow: 0 16px 38px rgba(0,0,0,0.1);
@@ -153,22 +143,6 @@
     }
     .auth-footer { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
 
-    @media (max-width: 480px) {
-      .login-shell {
-        gap: 14px;
-        padding: calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
-      }
-      .login-hero {
-        padding: 22px 16px 24px;
-        border-radius: 24px;
-      }
-      .login-title { font-size: 21px; }
-      .login-sub { font-size: 12px; }
-      .auth-card { padding: 18px 16px; border-radius: 22px; }
-      .input-box input { height: 44px; }
-      .btn-primary { height: 46px; }
-    }
-
     /* ================= APP SHELL ================= */
     .app-shell { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
     .hero {
@@ -186,7 +160,6 @@
       background: rgba(255,255,255,0.18); color: #fff;
       border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
       padding: 7px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
-      outline: none;
     }
     .icon-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
     .icon-btn.is-syncing { opacity: 0.85; cursor: wait; }
@@ -744,10 +717,7 @@
 
     function openHelpSheet() { document.getElementById('helpBackdrop').classList.remove('hidden'); }
     function closeHelpSheet() { document.getElementById('helpBackdrop').classList.add('hidden'); }
-
-    function hideAuthError() {
-      document.getElementById('authError')?.classList.add('hidden');
-    }
+    function hideAuthError() { document.getElementById('authError')?.classList.add('hidden'); }
 
     function formatAuthError(msg) {
       const raw = String(msg || '').toLowerCase();
@@ -775,9 +745,7 @@
       const cleanNik = String(nik || '').trim();
       if (!cleanNik) return null;
       const { data, error } = await sb.rpc('resolve_login_email', { p_nik: cleanNik });
-      if (!error && typeof data === 'string' && data.trim()) {
-        return data.trim();
-      }
+      if (!error && typeof data === 'string' && data.trim()) return data.trim();
       return `${cleanNik}@lmns0.local`;
     }
 
@@ -807,9 +775,7 @@
           showAuthError(error.message || 'NIK atau password salah.');
           return;
         }
-        if (data?.user) {
-          await enterApp(data.user);
-        }
+        if (data?.user) await enterApp(data.user);
       } catch (err) {
         showAuthError(err?.message || 'Terjadi gangguan saat login.');
       } finally {
@@ -965,13 +931,10 @@
         ? sb.from('profiles').select('id, nik, nama, zona, role').order('nik', { ascending: true })
         : sb.from('profiles').select('id, nik, nama, zona, role').eq('id', currentUser.id);
 
+      const cols = 'tanggal, nik, non_cod, cod, pu, pend_del, pend_pu, alasan, updated_at';
       const prodReq = rule.isTeam
-        ? sb.from('productivity_daily').select('tanggal, nik, non_cod, cod, pu, pend_del, pend_pu, alasan, updated_at').order('tanggal', { ascending: false }).limit(300)
-        : sb.from('productivity_daily')
-            .select('tanggal, nik, non_cod, cod, pu, pend_del, pend_pu, alasan, updated_at')
-            .eq('nik', cleanNik)
-            .order('tanggal', { ascending: false })
-            .limit(180);
+        ? sb.from('productivity_daily').select(cols).order('tanggal', { ascending: false }).limit(300)
+        : sb.from('productivity_daily').select(cols).eq('nik', cleanNik).order('tanggal', { ascending: false }).limit(180);
 
       const [profRes, prodRes] = await Promise.all([profReq, prodReq]);
       if (profRes.error) throw profRes.error;
@@ -1021,9 +984,11 @@
     }
 
     async function saveUpsert() {
+      const btn = document.getElementById('btnSave');
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
       const tanggal = document.getElementById('tglInput').value || todayStr();
       const nik = rule.isTeam ? document.getElementById('nikSelect').value : activeProfile.nik;
+
       const payload = {
         tanggal,
         nik: String(nik).trim(),
@@ -1036,15 +1001,22 @@
         updated_at: new Date().toISOString()
       };
 
-      const { error } = await sb.from('productivity_daily').upsert(payload, { onConflict: 'tanggal,nik' });
-      if (error) {
-        notify('Gagal simpan: ' + error.message);
-        return;
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const { error } = await sb.from('productivity_daily').upsert(payload, { onConflict: 'tanggal,nik' });
+        if (error) {
+          notify('Gagal simpan: ' + error.message);
+          return;
+        }
+        const jam = new Date().toLocaleTimeString('id-ID', { timeZone: APP_TZ, hour: '2-digit', minute: '2-digit' });
+        document.getElementById('lastUpsertInfo').textContent = `Tersimpan ${jam} WIB • Kunci (${tanggal}, ${payload.nik})`;
+        notify('Data tersimpan (upsert)');
+        await syncAll();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Laporan';
       }
-      const jam = new Date().toLocaleTimeString('id-ID', { timeZone: APP_TZ, hour: '2-digit', minute: '2-digit' });
-      document.getElementById('lastUpsertInfo').textContent = `Tersimpan ${jam} WIB • Kunci (${tanggal}, ${payload.nik})`;
-      notify('Data tersimpan (upsert)');
-      await syncAll();
     }
 
     function loadFromDropdown(selectId) {
@@ -1064,16 +1036,11 @@
         if (mode === 'day') return r.tanggal === anchorStr;
         if (mode === 'week') return diffDays >= 0 && diffDays < 7;
         const cur = new Date(curMs);
-        return cur.getUTCFullYear() === anchor.getUTCFullYear()
-          && cur.getUTCMonth() === anchor.getUTCMonth();
+        return cur.getUTCFullYear() === anchor.getUTCFullYear() && cur.getUTCMonth() === anchor.getUTCMonth();
       });
       return filtered.reduce((acc, r) => {
-        acc.cod += r.cod;
-        acc.nonCod += r.nonCod;
-        acc.pu += r.pu;
-        acc.pend += r.pendDel + r.pendPu;
-        acc.total += r.cod + r.nonCod + r.pu;
-        acc.count += 1;
+        acc.cod += r.cod; acc.nonCod += r.nonCod; acc.pu += r.pu;
+        acc.pend += r.pendDel + r.pendPu; acc.total += r.cod + r.nonCod + r.pu; acc.count += 1;
         return acc;
       }, { cod: 0, nonCod: 0, pu: 0, pend: 0, total: 0, count: 0 });
     }
@@ -1096,15 +1063,12 @@
           <div>
             <div class="row-main">${label} <span class="pill">${data.count} laporan</span></div>
             <div class="metrics-inline">
-              <span class="m-tag">COD ${data.cod}</span>
-              <span class="m-tag">Non-COD ${data.nonCod}</span>
-              <span class="m-tag">Pickup ${data.pu}</span>
-              <span class="m-tag pend">Pending ${data.pend}</span>
+              <span class="m-tag">COD ${data.cod}</span><span class="m-tag">Non-COD ${data.nonCod}</span>
+              <span class="m-tag">Pickup ${data.pu}</span><span class="m-tag pend">Pending ${data.pend}</span>
             </div>
           </div>
           <span class="pill ok">Total ${data.total}</span>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
     function renderProductivity() {
@@ -1148,10 +1112,15 @@
       document.getElementById('puPill').textContent = `${sum.pu} Pickup`;
 
       const zonesMap = {};
-      baseStaff.forEach(s => { zonesMap[s.zona] = zonesMap[s.zona] || { pend: 0, staff: 0 }; zonesMap[s.zona].staff++; });
+      baseStaff.forEach(s => {
+        const z = s.zona || 'LMNS0 Cilacap';
+        zonesMap[z] = zonesMap[z] || { pend: 0, staff: 0 };
+        zonesMap[z].staff++;
+      });
       periodRecs.forEach(r => {
         const s = baseStaff.find(x => x.nik === r.nik);
-        if (s && zonesMap[s.zona]) zonesMap[s.zona].pend += r.pendDel + r.pendPu;
+        const z = s?.zona || 'LMNS0 Cilacap';
+        if (zonesMap[z]) zonesMap[z].pend += r.pendDel + r.pendPu;
       });
       document.getElementById('zoneList').innerHTML = Object.entries(zonesMap).map(([z, v]) => `
         <div class="row-item" onclick="jumpDelivery('Zona ${z}')">
@@ -1267,9 +1236,7 @@
     });
 
     sb.auth.getSession().then(({ data }) => {
-      if (data?.session?.user) {
-        enterApp(data.session.user);
-      }
+      if (data?.session?.user) enterApp(data.session.user);
     });
   </script>
 </body>
