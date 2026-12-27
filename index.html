@@ -285,6 +285,7 @@
       flex: 1; border: none; border-radius: 14px; padding: 11px 14px;
       background: linear-gradient(135deg, var(--rose-deep), var(--rose)); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
     }
+    .btn-save:disabled { opacity: 0.7; cursor: wait; }
     .btn-reset {
       border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px;
       background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
@@ -515,6 +516,14 @@
           </div>
         </div>
 
+        <div class="card" id="periodBreakdownCard">
+          <div class="card-head">
+            <h3 class="card-title">Rincian Kiriman (Harian &bull; Mingguan &bull; Bulanan)</h3>
+            <span class="pill ok" id="anchorDateBadge">-</span>
+          </div>
+          <div id="periodBreakdownList"></div>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <h3 class="card-title" id="breakdownTitle">Produktivitas Satria</h3>
@@ -579,6 +588,26 @@
         </div>
 
         <div class="card">
+          <h3 class="card-title" style="margin-bottom:4px;">Keamanan Akun</h3>
+          <div class="row-sub" style="margin-bottom:10px;">Ganti password untuk akun yang sedang login.</div>
+          <div class="field">
+            <label for="newPassInput">Password Baru</label>
+            <div class="input-box">
+              <input id="newPassInput" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" />
+              <button type="button" class="toggle-eye" onclick="toggleNewPass()">Lihat</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="confirmPassInput">Konfirmasi Password Baru</label>
+            <div class="input-box">
+              <input id="confirmPassInput" type="password" autocomplete="new-password" placeholder="Ulangi password baru" />
+            </div>
+          </div>
+          <button type="button" class="btn-save" id="btnChangePass" style="width:100%;" onclick="changePassword()">Simpan Password Baru</button>
+          <div id="passStatus" class="row-sub" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
           <button type="button" class="btn-reset" style="width:100%;color:var(--crimson);border-color:var(--crimson-border);background:var(--crimson-soft);" onclick="logout()">Keluar dari Portal</button>
         </div>
       </section>
@@ -601,12 +630,12 @@
   </div>
 
   <script>
-    // GANTI dengan Legacy anon/public key (JWT eyJ...) dari Supabase -> Project Settings -> API Keys
     const SUPABASE_URL = 'https://hfcvsjoktnkemtvclyju.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmY3Zzam9rdG5rZW10dmNseWp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzQ0ODgsImV4cCI6MjExMzg1MDQ4OH0.7tux0zdscHWxNlLUN4P4tC80pFB-RjVcj5B41DhITyg';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const THEME_KEY = 'lmns0_theme';
+    const APP_TZ = 'Asia/Jakarta';
     const ROLE_RULES = {
       leader:      { label: 'Leader',      canDelivery: true,  isTeam: true },
       coordinator: { label: 'Coordinator', canDelivery: true,  isTeam: true },
@@ -638,28 +667,25 @@
     }
     function toggleTheme() { applyTheme(getTheme() === 'dark' ? 'light' : 'dark'); }
 
-    const APP_TZ = 'Asia/Jakarta';
+    function todayStr() {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: APP_TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date());
+    }
 
-function todayStr() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: APP_TZ,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(new Date());
-}
+    function parseIsoDateUtc(ymd) {
+      const [y, m, d] = String(ymd).split('-').map(Number);
+      return Date.UTC(y, (m || 1) - 1, d || 1);
+    }
 
-function parseIsoDateUtc(ymd) {
-  const [y, m, d] = String(ymd).split('-').map(Number);
-  return Date.UTC(y, (m || 1) - 1, d || 1);
-}
-
-function setToday() {
-  document.getElementById('tglInput').value = todayStr();
-  renderProductivity();
-  syncFormWithKey();
-}
-
+    function setToday() {
+      document.getElementById('tglInput').value = todayStr();
+      renderProductivity();
+      syncFormWithKey();
+    }
 
     function togglePass() {
       const inp = document.getElementById('passInput');
@@ -668,6 +694,54 @@ function setToday() {
       inp.type = hide ? 'text' : 'password';
       btn.textContent = hide ? 'Sembunyi' : 'Lihat';
     }
+
+    function toggleNewPass() {
+      const inp = document.getElementById('newPassInput');
+      const conf = document.getElementById('confirmPassInput');
+      const hide = inp.type === 'password';
+      inp.type = hide ? 'text' : 'password';
+      conf.type = hide ? 'text' : 'password';
+    }
+
+    async function changePassword() {
+      const btn = document.getElementById('btnChangePass');
+      const statusEl = document.getElementById('passStatus');
+      const p1 = document.getElementById('newPassInput').value;
+      const p2 = document.getElementById('confirmPassInput').value;
+
+      if (!p1 || p1.length < 6) {
+        statusEl.textContent = 'Password baru minimal 6 karakter.';
+        statusEl.style.color = 'var(--crimson)';
+        return;
+      }
+      if (p1 !== p2) {
+        statusEl.textContent = 'Konfirmasi password tidak sama.';
+        statusEl.style.color = 'var(--crimson)';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      statusEl.textContent = '';
+
+      try {
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) {
+          statusEl.textContent = 'Gagal ganti password: ' + error.message;
+          statusEl.style.color = 'var(--crimson)';
+          return;
+        }
+        document.getElementById('newPassInput').value = '';
+        document.getElementById('confirmPassInput').value = '';
+        statusEl.textContent = 'Password berhasil diperbarui.';
+        statusEl.style.color = 'var(--emerald)';
+        notify('Password berhasil diganti');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Password Baru';
+      }
+    }
+
     function openHelpSheet() { document.getElementById('helpBackdrop').classList.remove('hidden'); }
     function closeHelpSheet() { document.getElementById('helpBackdrop').classList.add('hidden'); }
 
@@ -826,12 +900,14 @@ function setToday() {
     }
 
     function inPeriod(tglStr, anchorStr) {
-      const anchor = new Date(anchorStr + 'T00:00:00');
-      const cur = new Date(tglStr + 'T00:00:00');
-      const diffDays = (anchor - cur) / 86400000;
+      const anchorMs = parseIsoDateUtc(anchorStr);
+      const curMs = parseIsoDateUtc(tglStr);
+      const diffDays = (anchorMs - curMs) / 86400000;
       if (period === 'day') return tglStr === anchorStr;
       if (period === 'week') return diffDays >= 0 && diffDays < 7;
-      return cur.getFullYear() === anchor.getFullYear() && cur.getMonth() === anchor.getMonth();
+      const anchor = new Date(anchorMs);
+      const cur = new Date(curMs);
+      return cur.getUTCFullYear() === anchor.getUTCFullYear() && cur.getUTCMonth() === anchor.getUTCMonth();
     }
 
     function applyRole() {
@@ -871,7 +947,7 @@ function setToday() {
     function mapRow(r) {
       return {
         tanggal: r.tanggal,
-        nik: String(r.nik),
+        nik: String(r.nik || '').trim(),
         nonCod: Number(r.non_cod || 0),
         cod: Number(r.cod || 0),
         pu: Number(r.pickup || 0),
@@ -883,18 +959,29 @@ function setToday() {
 
     async function syncAll() {
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
+      const cleanNik = String(activeProfile.nik || '').trim();
+
       const profReq = rule.isTeam
         ? sb.from('profiles').select('id, nik, nama, zona, role').order('nik', { ascending: true })
         : sb.from('profiles').select('id, nik, nama, zona, role').eq('id', currentUser.id);
+
       const prodReq = rule.isTeam
         ? sb.from('productivity_daily').select('*').order('tanggal', { ascending: false }).limit(300)
-        : sb.from('productivity_daily').select('*').eq('nik', activeProfile.nik).order('tanggal', { ascending: false }).limit(120);
+        : sb.from('productivity_daily')
+            .select('*')
+            .or(`user_id.eq.${currentUser.id},nik.eq.${cleanNik}`)
+            .order('tanggal', { ascending: false })
+            .limit(180);
 
       const [profRes, prodRes] = await Promise.all([profReq, prodReq]);
       if (profRes.error) throw profRes.error;
       if (prodRes.error) throw prodRes.error;
 
-      staffList = (profRes.data || []).map(p => ({ ...p, nik: String(p.nik), zona: p.zona || 'LMNS0 Cilacap' }));
+      staffList = (profRes.data || []).map(p => ({
+        ...p,
+        nik: String(p.nik || '').trim(),
+        zona: p.zona || 'LMNS0 Cilacap'
+      }));
       records = (prodRes.data || []).map(mapRow);
 
       populateZones();
@@ -902,7 +989,7 @@ function setToday() {
       renderProductivity();
     }
 
-    function findRecord(tgl, nik) { return records.find(r => r.tanggal === tgl && r.nik === String(nik)) || null; }
+    function findRecord(tgl, nik) { return records.find(r => r.tanggal === tgl && r.nik === String(nik).trim()) || null; }
 
     function syncFormWithKey() {
       if (!activeProfile) return;
@@ -937,10 +1024,10 @@ function setToday() {
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
       const tanggal = document.getElementById('tglInput').value || todayStr();
       const nik = rule.isTeam ? document.getElementById('nikSelect').value : activeProfile.nik;
-      const targetStaff = staffList.find(s => s.nik === String(nik));
+      const targetStaff = staffList.find(s => s.nik === String(nik).trim());
       const payload = {
         tanggal,
-        nik: String(nik),
+        nik: String(nik).trim(),
         user_id: targetStaff?.id || currentUser.id,
         non_cod: Math.max(0, Number(document.getElementById('fNonCod').value || 0)),
         cod: Math.max(0, Number(document.getElementById('fCod').value || 0)),
@@ -955,8 +1042,8 @@ function setToday() {
         notify('Gagal simpan: ' + error.message);
         return;
       }
-      const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      document.getElementById('lastUpsertInfo').textContent = `Tersimpan ${jam} • Kunci (${tanggal}, ${nik})`;
+      const jam = new Date().toLocaleTimeString('id-ID', { timeZone: APP_TZ, hour: '2-digit', minute: '2-digit' });
+      document.getElementById('lastUpsertInfo').textContent = `Tersimpan ${jam} WIB • Kunci (${tanggal}, ${payload.nik})`;
       notify('Data tersimpan (upsert)');
       await syncAll();
     }
@@ -969,6 +1056,58 @@ function setToday() {
       window.scrollTo({ top: 320, behavior: 'smooth' });
     }
 
+    function summarizeRange(list, anchorStr, mode) {
+      const anchorMs = parseIsoDateUtc(anchorStr);
+      const anchor = new Date(anchorMs);
+      const filtered = list.filter(r => {
+        const curMs = parseIsoDateUtc(r.tanggal);
+        const diffDays = (anchorMs - curMs) / 86400000;
+        if (mode === 'day') return r.tanggal === anchorStr;
+        if (mode === 'week') return diffDays >= 0 && diffDays < 7;
+        const cur = new Date(curMs);
+        return cur.getUTCFullYear() === anchor.getUTCFullYear()
+          && cur.getUTCMonth() === anchor.getUTCMonth();
+      });
+      return filtered.reduce((acc, r) => {
+        acc.cod += r.cod;
+        acc.nonCod += r.nonCod;
+        acc.pu += r.pu;
+        acc.pend += r.pendDel + r.pendPu;
+        acc.total += r.cod + r.nonCod + r.pu;
+        acc.count += 1;
+        return acc;
+      }, { cod: 0, nonCod: 0, pu: 0, pend: 0, total: 0, count: 0 });
+    }
+
+    function renderPeriodBreakdown(scoped, tgl) {
+      const badge = document.getElementById('anchorDateBadge');
+      const box = document.getElementById('periodBreakdownList');
+      if (!badge || !box) return;
+      badge.textContent = tgl;
+
+      const scopedRecs = records.filter(r => scoped.some(s => s.nik === r.nik));
+      const rows = [
+        { label: 'Harian', data: summarizeRange(scopedRecs, tgl, 'day') },
+        { label: 'Mingguan (7 Hari)', data: summarizeRange(scopedRecs, tgl, 'week') },
+        { label: 'Bulanan', data: summarizeRange(scopedRecs, tgl, 'month') }
+      ];
+
+      box.innerHTML = rows.map(({ label, data }) => `
+        <div class="row-item" style="cursor:default;">
+          <div>
+            <div class="row-main">${label} <span class="pill">${data.count} laporan</span></div>
+            <div class="metrics-inline">
+              <span class="m-tag">COD ${data.cod}</span>
+              <span class="m-tag">Non-COD ${data.nonCod}</span>
+              <span class="m-tag">Pickup ${data.pu}</span>
+              <span class="m-tag pend">Pending ${data.pend}</span>
+            </div>
+          </div>
+          <span class="pill ok">Total ${data.total}</span>
+        </div>
+      `).join('');
+    }
+
     function renderProductivity() {
       if (!activeProfile) return;
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
@@ -977,7 +1116,7 @@ function setToday() {
       const limitVal = document.getElementById('limitSelect').value;
 
       const baseStaff = staffList.length ? staffList : [activeProfile];
-      const scoped = baseStaff.filter(s => (rule.isTeam || s.nik === activeProfile.nik) && (zone === 'ALL' || s.zona === zone));
+      const scoped = baseStaff.filter(s => (rule.isTeam || s.nik === String(activeProfile.nik).trim()) && (zone === 'ALL' || s.zona === zone));
       const dayRecs = records.filter(r => r.tanggal === tgl && scoped.some(s => s.nik === r.nik));
       const doneSet = new Set(dayRecs.map(r => r.nik));
       const missing = scoped.filter(s => !doneSet.has(s.nik));
@@ -1079,6 +1218,8 @@ function setToday() {
               <span class="pill ${(r.pendDel + r.pendPu) > 0 ? 'warn' : 'ok'}">Pend ${r.pendDel + r.pendPu}</span></div>`;
           }).join('')
         : '<div class="row-sub">Belum ada data tersinkron.</div>';
+
+      renderPeriodBreakdown(scoped, tgl);
     }
 
     function copyWaRekap() {
