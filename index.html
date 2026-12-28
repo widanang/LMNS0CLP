@@ -626,6 +626,14 @@
           <button type="button" class="btn-danger" id="btnDeactivate" onclick="confirmDeactivate()">Konfirmasi Nonaktif</button>
           <div id="deactStatus" class="row-sub" style="margin-top:10px;"></div>
           <button type="button" id="btnGoResignPdf" class="btn-reset hidden" style="width:100%;margin-top:8px;" onclick="openResignFromDeactivate()">Buat Surat Pengunduran Diri (PDF) &rarr;</button>
+
+          <div class="card" style="margin-top:14px;padding:12px;background:var(--surface);">
+            <div class="card-head" style="margin-bottom:6px;">
+              <h4 class="card-title" style="font-size:12.5px;">Riwayat Satria Nonaktif</h4>
+              <span class="pill bad" id="inactiveStaffCount">0</span>
+            </div>
+            <div id="inactiveStaffList" class="row-sub">Memuat riwayat...</div>
+          </div>
         </div>
 
         <div id="sub-resign-pdf" class="card hidden">
@@ -681,7 +689,6 @@
 
   <!-- ================= PAKET CETAK 3 LEMBAR (FR_TAB_QMS_042) ================= -->
   <div class="print-pack">
-    <!-- HALAMAN 1: FORM EXIT INTERVIEW -->
     <section class="p-sheet">
       <div class="p-hdr">FORM EXIT INTERVIEW</div>
       <div class="p-sub">PT TRI ADI BERSAMA</div>
@@ -711,7 +718,6 @@
       </table>
     </section>
 
-    <!-- HALAMAN 2: FORM EXIT CLEARANCE -->
     <section class="p-sheet">
       <div class="p-hdr">FORM EXIT CLEARANCE</div>
       <div class="p-sub">PT TRI ADI BERSAMA</div>
@@ -770,7 +776,6 @@
       </table>
     </section>
 
-    <!-- HALAMAN 3: SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN -->
     <section class="p-sheet">
       <div class="p-hdr">SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN</div>
       <div class="p-sub">PT TRI ADI BERSAMA (ANTERAJA) &bull; LMNS0 CILACAP</div>
@@ -853,7 +858,7 @@
     function getLocalInactiveNuks() {
       try {
         const arr = JSON.parse(localStorage.getItem(INACTIVE_KEY) || '[]');
-        return new Set(Array.isArray(arr) ? arr.map(String) : []);
+        return new Set(Array.isArray(arr) ? arr.map(s => String(s).trim()) : []);
       } catch (_) { return new Set(); }
     }
     function addLocalInactiveNik(nik) {
@@ -1008,7 +1013,7 @@
         currentUser = user;
         const { data: profile, error } = await sb
           .from('profiles')
-          .select('id, nik, nama, zona, role')
+          .select('id, nik, nama, zona, role, status')
           .eq('id', user.id)
           .single();
         if (error || !profile) {
@@ -1078,6 +1083,7 @@
       document.getElementById('btnHeaderBack').classList.remove('hidden');
       document.getElementById('viewTitle').textContent = title;
       if (id === 'sub-resign-pdf') { populateResignStaffDropdown(); syncPrint(); }
+      if (id === 'sub-deactivate') { renderInactiveStaff(); }
     }
     function handleHeaderBack() {
       if (activeSub) goTab(activeTab);
@@ -1141,6 +1147,43 @@
         dSel.innerHTML = staffList.map(s => `<option value="${esc(s.nik)}">${esc(s.nama)} (${esc(s.nik)})</option>`).join('');
       }
       populateResignStaffDropdown();
+      renderInactiveStaff();
+    }
+
+    function renderInactiveStaff() {
+      const box = document.getElementById('inactiveStaffList');
+      const badge = document.getElementById('inactiveStaffCount');
+      if (!box || !badge) return;
+
+      const inactive = allStaffList.filter(s => s.status === 'inactive');
+      badge.textContent = `${inactive.length}`;
+
+      if (!inactive.length) {
+        box.innerHTML = 'Belum ada Satria nonaktif.';
+        return;
+      }
+
+      box.innerHTML = inactive.map(s => {
+        const reason = s.deactivated_reason || 'Nonaktif';
+        const tgl = s.deactivated_at ? String(s.deactivated_at).slice(0, 10) : '';
+        return `
+          <div class="row-item" style="cursor:default;">
+            <div>
+              <div class="row-main">${esc(s.nama)} <span class="pill bad">Nonaktif</span></div>
+              <div class="row-sub">${esc(s.nik)} &bull; ${esc(reason)}${tgl ? ` &bull; ${esc(tgl)}` : ''}</div>
+            </div>
+            <button type="button" class="chip-btn" onclick="openResignForNik('${esc(s.nik)}')">PDF</button>
+          </div>`;
+      }).join('');
+    }
+
+    function openResignForNik(nik) {
+      openProfSub('sub-resign-pdf', 'Surat Pengunduran Diri');
+      const sel = document.getElementById('rStaffSelect');
+      if (sel) {
+        sel.value = nik;
+        onResignStaffChange(nik);
+      }
     }
 
     function populateResignStaffDropdown() {
@@ -1163,6 +1206,9 @@
       document.getElementById('rEmail').value = s.email || '';
       if (s.tanggal_masuk || s.join_date) {
         document.getElementById('rMasuk').value = String(s.tanggal_masuk || s.join_date).slice(0, 10);
+      }
+      if (s.deactivated_reason) {
+        document.getElementById('rAlasan').value = s.deactivated_reason;
       }
       syncPrint();
     }
@@ -1211,19 +1257,16 @@
     }
 
     function openResignFromDeactivate() {
-      openProfSub('sub-resign-pdf', 'Surat Pengunduran Diri');
-      if (lastDeactNik) {
-        const sel = document.getElementById('rStaffSelect');
-        if (sel) { sel.value = lastDeactNik; onResignStaffChange(lastDeactNik); }
-      }
+      openResignForNik(lastDeactNik);
     }
 
     function initNikSelect() {
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
       const sel = document.getElementById('nikSelect');
       const list = rule.isTeam ? (staffList.length ? staffList : [activeProfile]) : [activeProfile];
+      const prev = sel.value;
       sel.innerHTML = list.map(s => `<option value="${esc(s.nik)}">${esc(s.nik)} - ${esc(s.nama)} (${esc(s.zona || 'LMNS0 Cilacap')})</option>`).join('');
-      sel.value = activeProfile.nik;
+      sel.value = (prev && list.some(s => s.nik === prev)) ? prev : activeProfile.nik;
       sel.disabled = !rule.isTeam;
       syncFormWithKey();
     }
@@ -1245,22 +1288,33 @@
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
       const cleanNik = String(activeProfile.nik || '').trim();
 
-      const profReq = rule.isTeam
-        ? sb.from('profiles').select('id, nik, nama, zona, role').order('nik', { ascending: true })
-        : sb.from('profiles').select('id, nik, nama, zona, role').eq('id', currentUser.id);
+      const selectCols = 'id, nik, nama, zona, role, status, deactivated_reason, deactivated_at';
+      const fallbackCols = 'id, nik, nama, zona, role';
+      const runProf = (cols) => (rule.isTeam
+        ? sb.from('profiles').select(cols).order('nik', { ascending: true })
+        : sb.from('profiles').select(cols).eq('id', currentUser.id));
+
+      let profRes = await runProf(selectCols);
+      if (profRes.error && /column|schema cache/i.test(profRes.error.message || '')) {
+        profRes = await runProf(fallbackCols);
+      }
 
       const cols = 'tanggal, nik, non_cod, cod, pu, pend_del, pend_pu, alasan, updated_at';
       const prodReq = rule.isTeam
         ? sb.from('productivity_daily').select(cols).order('tanggal', { ascending: false }).limit(500)
         : sb.from('productivity_daily').select(cols).eq('nik', cleanNik).order('tanggal', { ascending: false }).limit(180);
 
-      const [profRes, prodRes] = await Promise.all([profReq, prodReq]);
+      const prodRes = await prodReq;
       if (profRes.error) throw profRes.error;
       if (prodRes.error) throw prodRes.error;
 
       const localInactive = getLocalInactiveNuks();
-      allStaffList = (profRes.data || []).map(p => ({ ...p, nik: String(p.nik || '').trim(), zona: p.zona || 'LMNS0 Cilacap' }));
-      staffList = allStaffList.filter(p => String(p.status || '').toLowerCase() !== 'inactive' && !localInactive.has(p.nik));
+      allStaffList = (profRes.data || []).map(p => {
+        const nik = String(p.nik || '').trim();
+        const isInactive = String(p.status || '').toLowerCase() === 'inactive' || localInactive.has(nik);
+        return { ...p, nik, zona: p.zona || 'LMNS0 Cilacap', status: isInactive ? 'inactive' : 'active' };
+      });
+      staffList = allStaffList.filter(p => p.status !== 'inactive');
       records = (prodRes.data || []).map(mapRow);
 
       populateZonesAndStaff();
@@ -1274,7 +1328,7 @@
       if (!activeProfile) return;
       const tgl = document.getElementById('tglInput').value || todayStr();
       const nik = document.getElementById('nikSelect').value || activeProfile.nik;
-      const st = staffList.find(s => s.nik === nik) || activeProfile;
+      const st = staffList.find(s => s.nik === nik) || allStaffList.find(s => s.nik === nik) || activeProfile;
       document.getElementById('fZona').value = st?.zona || 'LMNS0 Cilacap';
       const ex = findRecord(tgl, nik);
       const badge = document.getElementById('modeBadge');
@@ -1326,7 +1380,8 @@
         notify('Data tersimpan (upsert)');
         await syncAll();
       } finally {
-        btn.disabled = false; btn.textContent = 'Simpan Laporan';
+        btn.disabled = false;
+        syncFormWithKey();
       }
     }
 
@@ -1456,7 +1511,7 @@
         const sorted = [...periodRecs].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
         const limited = limitVal === 'ALL' ? sorted : sorted.slice(0, Number(limitVal));
         bList.innerHTML = limited.length ? limited.map(r => `
-          <div class="row-item" onclick="document.getElementById('tglInput').value='${esc(r.tanggal)}';openInputForNik('${esc(activeProfile.nik)}');">
+          <div class="row-item" onclick="document.getElementById('tglInput').value='${esc(r.tanggal)}';onDateChange('${esc(r.tanggal)}');openInputForNik('${esc(activeProfile.nik)}');">
             <div>
               <div class="row-main">${esc(r.tanggal)}</div>
               <div class="metrics-inline">
@@ -1484,7 +1539,9 @@
 
     function copyWaRekap() {
       const tgl = document.getElementById('tglInput').value || todayStr();
-      const missing = staffList.filter(s => !findRecord(tgl, s.nik)).map(s => `- ${s.nama} (${s.zona})`);
+      const zone = document.getElementById('zoneFilter').value || 'ALL';
+      const scoped = staffList.filter(s => zone === 'ALL' || s.zona === zone);
+      const missing = scoped.filter(s => !findRecord(tgl, s.nik)).map(s => `- ${s.nama} (${s.zona})`);
       navigator.clipboard?.writeText(`Rekap Laporan LMNS0 (${tgl})\nBelum mengisi (${missing.length}):\n${missing.join('\n') || '- Lengkap'}`).catch(() => {});
       notify('Rekap WA disalin');
     }
@@ -1547,7 +1604,6 @@
         return y;
       };
 
-      // HALAMAN 1: FORM EXIT INTERVIEW
       doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5);
       doc.text('FORM EXIT INTERVIEW', 105, 16, { align: 'center' });
       doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA', 105, 21.5, { align: 'center' });
@@ -1588,7 +1644,6 @@
       doc.text('AGUS WIDANANG RAHARJO', 52, y + 22, { align: 'center' });
       doc.text(nama.toUpperCase(), 158, y + 22, { align: 'center' });
 
-      // HALAMAN 2: FORM EXIT CLEARANCE
       doc.addPage();
       doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5);
       doc.text('FORM EXIT CLEARANCE', 105, 16, { align: 'center' });
@@ -1655,7 +1710,6 @@
       doc.text('AGUS WIDANANG RAHARJO', 105, y + 18, { align: 'center' });
       doc.text('YOHANES ARIO HUTOMO', 172, y + 18, { align: 'center' });
 
-      // HALAMAN 3: SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN
       doc.addPage();
       doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5);
       doc.text('SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN', 105, 16, { align: 'center' });
