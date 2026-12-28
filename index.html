@@ -151,6 +151,7 @@
       border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
     }
     .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hero-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .hero-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
     .hero-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
     .hero-actions { display: flex; gap: 6px; align-items: center; }
@@ -168,30 +169,10 @@
 
     .wrap { max-width: 900px; margin: -20px auto 0; padding: 0 14px; }
 
-    .strip {
-      background: var(--paper); border: 1px solid var(--line); border-radius: 20px;
-      display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.08); margin-bottom: 12px;
-    }
-    .stat {
-      padding: 14px 10px; border-right: 1px solid var(--line); background: transparent;
-      border-top: none; border-bottom: none; border-left: none; text-align: left; cursor: pointer; color: var(--ink);
-    }
-    .stat:last-child { border-right: none; }
-    .stat-k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
-    .stat-v { font-size: 23px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .stat-v.warn { color: var(--amber); }
-    .stat-v.bad { color: var(--crimson); }
-    .stat-hint { font-size: 10px; color: var(--rose); font-weight: 700; margin-top: 3px; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-
     .card {
       background: var(--paper); border: 1px solid var(--line); border-radius: 20px;
       padding: 14px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.04);
     }
-    .grid-2 .card { margin-bottom: 0; }
     .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .card-title { margin: 0; font-size: 13.5px; font-weight: 800; }
 
@@ -203,29 +184,23 @@
     .pill.warn { background: var(--amber-soft); color: var(--amber); }
     .pill.bad { background: var(--crimson-soft); color: var(--crimson); }
 
-    .seg { display: inline-flex; background: var(--seg-bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
-    .seg button {
-      border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
-      padding: 5px 10px; border-radius: 999px; cursor: pointer;
-    }
-    .seg button.active { background: var(--paper); color: var(--rose); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
-
-    .code-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .code-chip {
-      border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px;
-      padding: 7px 10px; font-size: 11.5px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; cursor: pointer;
-    }
-    .code-chip strong { color: var(--rose); }
-    .code-chip.op-204 { background: var(--crimson-soft); border-color: var(--crimson-border); color: var(--crimson); }
-    .code-chip.op-204 strong { color: var(--crimson); }
-    .code-chip.op-204::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--crimson); }
-
     .mini-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 6px; }
     @media (max-width: 520px) { .mini-4 { grid-template-columns: repeat(2, 1fr); } }
     .mini-box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 7px; text-align: center; }
     .mini-k { font-size: 10px; color: var(--muted); font-weight: 700; }
-    .mini-v { font-size: 15px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .mini-v { font-size: 16px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .menu-card {
+      text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 13px; cursor: pointer; color: var(--ink); min-height: 86px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .menu-card:hover { border-color: var(--rose); }
+    .menu-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .menu-tag { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .menu-arrow { font-size: 13px; font-weight: 800; color: var(--rose); }
+    .menu-title { font-size: 13.5px; font-weight: 800; margin-top: 10px; }
 
     .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 8px 0 10px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose-deep), var(--rose)); border-radius: 999px; }
@@ -246,12 +221,9 @@
     }
     .chip-btn.active { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
 
-    .dropdown-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; }
-    @media (max-width: 560px) { .dropdown-row { flex-direction: column; align-items: stretch; } }
-    .dropdown-controls { display: flex; gap: 6px; align-items: center; flex: 1.15; }
-
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 520px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
 
     .btn-row { display: flex; gap: 8px; margin-top: 12px; }
     .btn-save {
@@ -278,6 +250,13 @@
     }
     .m-tag.pend { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
 
+    .seg { display: inline-flex; background: var(--seg-bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+    .seg button {
+      border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .seg button.active { background: var(--paper); color: var(--rose); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+
     .profile-card {
       display: flex; align-items: center; gap: 12px;
       background: var(--profile-grad);
@@ -287,7 +266,6 @@
       width: 52px; height: 52px; border-radius: 16px; background: var(--rose); color: #fff;
       font-weight: 900; font-size: 18px; display: grid; place-items: center; flex-shrink: 0;
     }
-
     .theme-switch { display: flex; gap: 8px; margin-top: 8px; }
     .theme-switch button { flex: 1; }
 
@@ -318,6 +296,41 @@
       padding: 9px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
     .dock button.active { background: var(--rose); color: #fff; }
+
+    /* ================= PRINT PAKET RESIGN (3 LEMBAR) ================= */
+    .print-pack { display: none; }
+    .p-sheet {
+      width: 210mm; min-height: 297mm; padding: 14mm 15mm;
+      background: #fff; color: #141418; font-size: 10.5px; line-height: 1.38;
+      page-break-after: always;
+    }
+    .p-sheet:last-child { page-break-after: auto; }
+    .p-hdr { text-align: center; font-weight: 800; font-size: 13px; }
+    .p-sub { text-align: center; font-weight: 700; font-size: 11px; margin: 2px 0 10px; }
+    .p-meta { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    .p-meta td { padding: 2px 3px; vertical-align: top; }
+    .p-meta .l { width: 215px; }
+    .p-meta .c { width: 12px; text-align: center; }
+    .p-box { border: 1px solid #1f232d; padding: 6px 8px; min-height: 30px; margin-bottom: 7px; }
+    .p-inst { margin: 4px 0 8px 16px; padding: 0; font-size: 9.8px; }
+    .p-chk { width: 100%; border-collapse: collapse; font-size: 9.4px; margin: 6px 0 10px; }
+    .p-chk th, .p-chk td { border: 1px solid #1f232d; padding: 3px 5px; vertical-align: top; }
+    .p-chk th { background: #f6f5f9; text-align: left; }
+    .p-sig-space { height: 46px; }
+    .p-sig-u { font-weight: 800; text-decoration: underline; }
+    .p-sig-r { font-size: 9.8px; color: #4b4e5a; }
+    .p-sig3 { width: 100%; border-collapse: collapse; text-align: center; margin-top: 8px; }
+    .p-sig3 td { width: 33.33%; vertical-align: top; padding: 0 4px; }
+    .p-sig2 { width: 100%; border-collapse: collapse; text-align: center; margin-top: 14px; }
+    .p-sig2 td { width: 50%; vertical-align: top; }
+    .p-sig-right { width: 250px; margin: 18px 0 0 auto; text-align: center; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      #loginView, #appView, #helpBackdrop, .toast { display: none !important; }
+      .print-pack { display: block !important; }
+      .p-sheet { width: 100%; min-height: auto; padding: 8mm 10mm; }
+    }
   </style>
 </head>
 <body>
@@ -359,9 +372,12 @@
   <section id="appView" class="app-shell hidden">
     <header class="hero">
       <div class="hero-top">
-        <div>
-          <div class="hero-title" id="viewTitle">Ringkasan LMNS0</div>
-          <div class="hero-sub" id="roleSub">Memuat akses...</div>
+        <div class="hero-left">
+          <button type="button" id="btnHeaderBack" class="icon-btn hidden" onclick="handleHeaderBack()">&larr; Kembali</button>
+          <div>
+            <div class="hero-title" id="viewTitle">Ringkasan LMNS0</div>
+            <div class="hero-sub" id="roleSub">Memuat akses...</div>
+          </div>
         </div>
         <div class="hero-actions">
           <button type="button" class="icon-btn theme-toggle-btn" onclick="toggleTheme()">Gelap</button>
@@ -377,47 +393,15 @@
     </header>
 
     <main class="wrap">
-      <!-- RINGKASAN KPI -->
+      <!-- TAB 1: RINGKASAN (EXECUTIVE SNAPSHOT) -->
       <section id="v-ringkasan">
-        <div class="strip">
-          <button type="button" class="stat" onclick="jumpDelivery('Pending')">
-            <div class="stat-k">Pending</div><div class="stat-v warn" id="stripPend">0</div><div class="stat-hint">Buka daftar &rarr;</div>
-          </button>
-          <button type="button" class="stat" onclick="jumpDelivery('Aging ≥ 3 Hari')">
-            <div class="stat-k">Aging &ge; 3 Hari</div><div class="stat-v bad">0</div><div class="stat-hint">Prioritas &rarr;</div>
-          </button>
-          <button type="button" class="stat" onclick="jumpDelivery('COD Tinggi')">
-            <div class="stat-k">COD Tinggi</div><div class="stat-v">0</div><div class="stat-hint">Cek COD &rarr;</div>
-          </button>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><h3 class="card-title">Delivery</h3><span class="pill ok">Live Sync</span></div>
-            <div class="code-chips">
-              <button type="button" class="code-chip op-204" onclick="jumpDelivery('OpCode 204')"><strong>204</strong> 0</button>
-              <button type="button" class="code-chip" onclick="jumpDelivery('OpCode 205')"><strong>205</strong> 0</button>
-              <button type="button" class="code-chip" onclick="jumpDelivery('OpCode 210')"><strong>210</strong> 0</button>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-head"><h3 class="card-title">Pickup</h3><span class="pill warn" id="puPill">0 Pickup</span></div>
-            <div class="code-chips">
-              <span class="code-chip"><strong>54</strong> 0</span><span class="code-chip"><strong>50</strong> 0</span>
-              <span class="code-chip"><strong>100</strong> 0</span><span class="code-chip"><strong>101</strong> 0</span>
-              <span class="code-chip"><strong>60</strong> 0</span>
-            </div>
-          </div>
-        </div>
-
         <div class="card">
           <div class="card-head">
-            <h3 class="card-title" id="kpiProdTitle">Capaian Tim</h3>
-            <div class="seg" id="kpiPeriodSeg">
-              <button type="button" data-p="day" onclick="setPeriod('day')">Harian</button>
-              <button type="button" data-p="week" onclick="setPeriod('week')">Mingguan</button>
-              <button type="button" class="active" data-p="month" onclick="setPeriod('month')">Bulanan</button>
+            <div>
+              <h3 class="card-title" id="kpiMonthTitle">Rekap Bulanan</h3>
+              <div class="row-sub" id="monthRangeText">Awal s/d akhir bulan</div>
             </div>
+            <input id="monthPicker" type="month" style="width:auto;" onchange="onMonthChange(this.value)" />
           </div>
           <div class="mini-4">
             <div class="mini-box"><div class="mini-k">Delivery COD</div><div class="mini-v" id="kCod">0</div></div>
@@ -427,97 +411,73 @@
           </div>
         </div>
 
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Rekap Harian</h3>
+            <span class="pill ok" id="kpiDayBadge">-</span>
+          </div>
+          <div class="mini-4">
+            <div class="mini-box"><div class="mini-k">Delivery COD</div><div class="mini-v" id="dCod">0</div></div>
+            <div class="mini-box"><div class="mini-k">Non-COD</div><div class="mini-v" id="dNonCod">0</div></div>
+            <div class="mini-box"><div class="mini-k">Pickup</div><div class="mini-v" id="dPu">0</div></div>
+            <div class="mini-box"><div class="mini-k">Pending</div><div class="mini-v" id="dPend" style="color:var(--amber);">0</div></div>
+          </div>
+        </div>
+
         <div class="card" id="kpiComplianceCard">
-          <div class="card-head"><h3 class="card-title">Sudah Mengisi Laporan</h3><span class="pill ok" id="kpiCompBadge">0 / 0</span></div>
-          <div class="progress-track"><div class="progress-fill" id="kpiCompBar" style="width:0%;"></div></div>
-          <div class="row-item" onclick="goTab('produktivitas')">
-            <div><div class="row-main" id="kpiMissingText">Belum mengisi (0 Orang)</div><div class="row-sub">Ketuk untuk buka tab Produktivitas &amp; salin rekap</div></div>
-            <span class="pill bad">Buka</span>
-          </div>
-        </div>
-
-        <div class="card" id="zoneCard">
-          <div class="card-head"><h3 class="card-title">Sebaran Zona</h3><span class="pill">Pilih Zona</span></div>
-          <div id="zoneList" class="row-sub">Memuat zona...</div>
-        </div>
-      </section>
-
-      <!-- DELIVERY -->
-      <section id="v-delivery" class="hidden">
-        <div class="card">
-          <div class="card-head"><h3 class="card-title">Pantauan Delivery</h3><span class="pill bad" id="delFilterTag">Semua</span></div>
-          <div id="deliveryList" class="row-sub">Rekap produktivitas terbaru akan tampil di sini.</div>
-        </div>
-      </section>
-
-      <!-- PRODUKTIVITAS -->
-      <section id="v-produktivitas" class="hidden">
-        <div class="card">
-          <div class="toolbar">
-            <input id="tglInput" type="date" class="span-m" onchange="renderProductivity(); syncFormWithKey();" />
-            <button type="button" class="chip-btn" onclick="setToday()">Hari Ini</button>
-            <select id="zoneFilter" onchange="renderProductivity()">
-              <option value="ALL">Semua Zona</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="card" id="compliancePanel">
           <div class="card-head">
-            <h3 class="card-title">Sudah Mengisi Laporan</h3>
+            <h3 class="card-title">Belum Lapor Hari Ini</h3>
             <div style="display:flex;gap:6px;align-items:center;">
-              <span class="pill ok" id="compBadge">0 / 0</span>
-              <button type="button" class="chip-btn" onclick="copyWaRekap()">Salin Rekap</button>
-              <button type="button" class="chip-btn" id="btnToggleComp" onclick="toggleCompBody()">Sembunyi</button>
+              <span class="pill bad" id="kpiCompBadge">0 / 0</span>
+              <button type="button" class="chip-btn" id="btnCopyMissingRingkasan" onclick="copyWaRekap()">Salin WA</button>
             </div>
           </div>
-          <div id="compBody">
-            <div class="dropdown-row">
-              <div><div class="row-main" style="color:var(--crimson);">Belum mengisi <span id="missingCount">(0)</span></div><div class="row-sub">Pilih personel lalu tekan Isi</div></div>
-              <div class="dropdown-controls">
-                <select id="missingSelect"></select>
-                <button type="button" class="chip-btn active" onclick="loadFromDropdown('missingSelect')">Isi</button>
-              </div>
-            </div>
-            <div class="dropdown-row">
-              <div><div class="row-main" style="color:var(--emerald);">Sudah mengisi <span id="doneCount">(0)</span></div><div class="row-sub">Pilih untuk koreksi (upsert)</div></div>
-              <div class="dropdown-controls">
-                <select id="doneSelect"></select>
-                <button type="button" class="chip-btn" onclick="loadFromDropdown('doneSelect')">Edit</button>
-              </div>
-            </div>
-          </div>
+          <div class="progress-track"><div class="progress-fill" id="kpiCompBar" style="width:0%;"></div></div>
+          <div id="kpiMissingList" class="row-sub">Memuat status laporan...</div>
         </div>
+      </section>
 
-        <div class="card" id="periodBreakdownCard">
-          <div class="card-head">
-            <h3 class="card-title">Rincian Kiriman (Harian &bull; Mingguan &bull; Bulanan)</h3>
-            <span class="pill ok" id="anchorDateBadge">-</span>
-          </div>
-          <div id="periodBreakdownList"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h3 class="card-title" id="breakdownTitle">Produktivitas Satria</h3>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <div class="seg" id="prodPeriodSeg">
-                <button type="button" data-p="day" onclick="setPeriod('day')">Harian</button>
-                <button type="button" data-p="week" onclick="setPeriod('week')">Mingguan</button>
-                <button type="button" class="active" data-p="month" onclick="setPeriod('month')">Bulanan</button>
-              </div>
-              <select id="limitSelect" style="width:auto;padding:6px 10px;font-size:11.5px;" onchange="renderProductivity()">
-                <option value="5">Top 5</option>
-                <option value="10">Top 10</option>
-                <option value="ALL">Semua</option>
+      <!-- TAB 2: PRODUKTIVITAS (SUB-VIEW) -->
+      <section id="v-produktivitas" class="hidden">
+        <div id="prodRoot">
+          <div class="card">
+            <div class="toolbar">
+              <input id="tglInput" type="date" class="span-m" onchange="onDateChange(this.value)" />
+              <button type="button" class="chip-btn" onclick="setQuickDate(0)">Hari Ini</button>
+              <button type="button" class="chip-btn" onclick="setQuickDate(-1)">Kemarin</button>
+            </div>
+            <div id="zoneFilterWrap" style="margin-top:8px;">
+              <select id="zoneFilter" onchange="renderProductivity()">
+                <option value="ALL">Semua Zona</option>
               </select>
             </div>
           </div>
-          <div id="breakdownList"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Menu Produktivitas</h3>
+              <span class="pill">3 Menu</span>
+            </div>
+            <div class="menu-grid">
+              <button type="button" class="menu-card" onclick="openProdSub('ps-input', 'Input Laporan')">
+                <div class="menu-card-top"><span class="menu-tag">Laporan</span><span class="menu-arrow">&rarr;</span></div>
+                <div class="menu-title">Input Laporan</div>
+              </button>
+              <button type="button" class="menu-card" onclick="openProdSub('ps-edit', 'Edit Laporan')">
+                <div class="menu-card-top"><span class="menu-tag">Koreksi</span><span class="menu-arrow">&rarr;</span></div>
+                <div class="menu-title">Edit Laporan</div>
+              </button>
+              <button type="button" class="menu-card" onclick="openProdSub('ps-summary', 'Ringkasan Lengkap')">
+                <div class="menu-card-top"><span class="menu-tag">Semua</span><span class="menu-arrow">&rarr;</span></div>
+                <div class="menu-title">Ringkasan</div>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="card-head"><h3 class="card-title">Form Laporan Harian</h3><span class="pill warn" id="modeBadge">Baru</span></div>
+        <!-- SUB: INPUT / EDIT FORM -->
+        <div id="ps-input" class="card hidden">
+          <div class="card-head"><h3 class="card-title" id="formCardTitle">Form Laporan Harian</h3><span class="pill warn" id="modeBadge">Baru</span></div>
           <div class="form-grid">
             <div class="field full"><label for="nikSelect">Personel (NIK - Nama - Zona)</label><select id="nikSelect" onchange="syncFormWithKey()"></select></div>
             <div class="field"><label for="fNonCod">1. Delivery Non-COD</label><input id="fNonCod" type="number" min="0" value="0" /></div>
@@ -535,34 +495,78 @@
           <div class="row-sub" id="lastUpsertInfo" style="margin-top:8px;">Kunci unik: (tanggal, nik)</div>
         </div>
 
-        <div class="card">
-          <div class="card-head"><h3 class="card-title">Rekap Tersimpan (Tanggal Dipilih)</h3><span class="pill" id="recCount">0 data</span></div>
+        <!-- SUB: EDIT LIST -->
+        <div id="ps-edit" class="card hidden">
+          <div class="card-head"><h3 class="card-title">Pilih Laporan untuk Diedit</h3><span class="pill" id="recCount">0 data</span></div>
           <div id="recordsList"></div>
+        </div>
+
+        <!-- SUB: RINGKASAN PENUH -->
+        <div id="ps-summary" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Rincian Kiriman (Hari Ini &bull; Kemarin &bull; Mingguan &bull; Bulanan)</h3>
+              <span class="pill ok" id="anchorDateBadge">-</span>
+            </div>
+            <div id="periodBreakdownList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title" id="breakdownTitle">Produktivitas Satria</h3>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <div class="seg" id="prodPeriodSeg">
+                  <button type="button" data-p="day" onclick="setPeriod('day')">Harian</button>
+                  <button type="button" data-p="week" onclick="setPeriod('week')">Mingguan</button>
+                  <button type="button" class="active" data-p="month" onclick="setPeriod('month')">Bulanan</button>
+                </div>
+                <select id="limitSelect" style="width:auto;padding:6px 10px;font-size:11.5px;" onchange="renderProductivity()">
+                  <option value="5">Top 5</option>
+                  <option value="10">Top 10</option>
+                  <option value="ALL">Semua</option>
+                </select>
+              </div>
+            </div>
+            <div id="breakdownList"></div>
+          </div>
         </div>
       </section>
 
-      <!-- PROFIL -->
+      <!-- TAB 3: PROFIL & AKSES (SUB-VIEW) -->
       <section id="v-profil" class="hidden">
-        <div class="profile-card">
-          <div class="avatar" id="profAvatar">LM</div>
-          <div>
-            <div class="row-main" id="profName">-</div>
-            <div class="row-sub" id="profSub">-</div>
+        <div id="profRoot">
+          <div class="profile-card">
+            <div class="avatar" id="profAvatar">LM</div>
+            <div>
+              <div class="row-main" id="profName">-</div>
+              <div class="row-sub" id="profSub">-</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">List Of Accessible Menus</h3>
+              <span class="pill" id="profMenuCount">0 Menu</span>
+            </div>
+            <div class="menu-grid" id="profMenuGrid"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:4px;">Gaya Tampilan</h3>
+            <div class="theme-switch">
+              <button id="btnThemeLight" type="button" class="chip-btn" onclick="applyTheme('light')">Terang</button>
+              <button id="btnThemeDark" type="button" class="chip-btn" onclick="applyTheme('dark')">Gelap</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <button type="button" class="btn-reset" style="width:100%;color:var(--crimson);border-color:var(--crimson-border);background:var(--crimson-soft);" onclick="logout()">Keluar dari Portal</button>
           </div>
         </div>
 
-        <div class="card">
-          <h3 class="card-title" style="margin-bottom:4px;">Gaya Tampilan</h3>
-          <div class="row-sub">Pilih tema Terang atau Gelap sesuai kenyamanan layar.</div>
-          <div class="theme-switch">
-            <button id="btnThemeLight" type="button" class="chip-btn" onclick="applyTheme('light')">Terang</button>
-            <button id="btnThemeDark" type="button" class="chip-btn" onclick="applyTheme('dark')">Gelap</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3 class="card-title" style="margin-bottom:4px;">Keamanan Akun</h3>
-          <div class="row-sub" style="margin-bottom:10px;">Ganti password untuk akun yang sedang login.</div>
+        <div id="sub-password" class="card hidden">
+          <h3 class="card-title" style="margin-bottom:4px;">Ganti Password</h3>
+          <div class="row-sub" style="margin-bottom:10px;">Password baru minimal 6 karakter.</div>
           <div class="field">
             <label for="newPassInput">Password Baru</label>
             <div class="input-box">
@@ -580,8 +584,54 @@
           <div id="passStatus" class="row-sub" style="margin-top:8px;"></div>
         </div>
 
-        <div class="card">
-          <button type="button" class="btn-reset" style="width:100%;color:var(--crimson);border-color:var(--crimson-border);background:var(--crimson-soft);" onclick="logout()">Keluar dari Portal</button>
+        <div id="sub-email" class="card hidden">
+          <h3 class="card-title" style="margin-bottom:4px;">Email Pemulihan</h3>
+          <div class="row-sub" style="margin-bottom:10px;">Simpan email pribadi untuk alur reset password.</div>
+          <div class="field">
+            <label for="recEmailInput">Alamat Email</label>
+            <input id="recEmailInput" type="email" placeholder="nama@email.com" />
+          </div>
+          <button type="button" class="btn-save" style="width:100%;" onclick="notify('Simpan email pemulihan siap dihubungkan ke Supabase')">Simpan Email</button>
+        </div>
+
+        <div id="sub-add-staff" class="card hidden">
+          <h3 class="card-title" style="margin-bottom:10px;">Daftarkan Satria</h3>
+          <div class="form-grid">
+            <div class="field"><label>NIK</label><input id="addNik" type="text" placeholder="1011XXXX" /></div>
+            <div class="field"><label>Role</label><select id="addRole"><option value="kurir">Kurir</option><option value="dw">DW</option></select></div>
+            <div class="field full"><label>Nama Lengkap</label><input id="addNama" type="text" /></div>
+            <div class="field full"><label>Zona</label><input id="addZona" type="text" value="LMNS0 Cilacap" /></div>
+          </div>
+          <button type="button" class="btn-save" style="width:100%;" onclick="notify('Pendaftaran Satria siap dihubungkan ke Edge Function/Auth')">Daftarkan</button>
+        </div>
+
+        <div id="sub-deactivate" class="card hidden">
+          <h3 class="card-title" style="margin-bottom:10px;">Nonaktifkan Satria</h3>
+          <div class="field"><label>Pilih Satria</label><select id="deactSelect"></select></div>
+          <div class="field"><label>Alasan</label><select id="deactReason"><option>Resign</option><option>Mutasi</option><option>Habis Kontrak</option></select></div>
+          <button type="button" class="btn-reset" style="width:100%;color:var(--crimson);border-color:var(--crimson-border);background:var(--crimson-soft);" onclick="notify('Soft deactivate siap dihubungkan ke Supabase')">Konfirmasi Nonaktif</button>
+        </div>
+
+        <div id="sub-resign-pdf" class="card hidden">
+          <div class="card-head">
+            <h3 class="card-title">Surat Pengunduran Diri (3 Lembar)</h3>
+            <span class="pill warn">FR_TAB_QMS_042</span>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Nama Satria</label><input id="rNama" type="text" oninput="syncPrint()" /></div>
+            <div class="field"><label>NIK / Nomor Mitra</label><input id="rNik" type="text" oninput="syncPrint()" /></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Tanggal Masuk</label><input id="rMasuk" type="date" oninput="syncPrint()" /></div>
+            <div class="field"><label>Tanggal Pengajuan</label><input id="rAjukan" type="date" oninput="syncPrint()" /></div>
+            <div class="field"><label>Hari Terakhir</label><input id="rAkhir" type="date" oninput="syncPrint()" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>No. HP</label><input id="rHp" type="text" oninput="syncPrint()" /></div>
+            <div class="field"><label>Email</label><input id="rEmail" type="email" oninput="syncPrint()" /></div>
+          </div>
+          <div class="field"><label>Alasan Mengundurkan Diri</label><textarea id="rAlasan" oninput="syncPrint()"></textarea></div>
+          <button type="button" class="btn-save" style="width:100%;" onclick="syncPrint(); window.print();">Cetak / Simpan 1 PDF (3 Lembar)</button>
         </div>
       </section>
     </main>
@@ -589,11 +639,126 @@
     <div id="toast" class="toast hidden"></div>
     <nav class="dock">
       <button id="dock-ringkasan" class="active" onclick="goTab('ringkasan')">Ringkasan</button>
-      <button id="dock-delivery" onclick="goTab('delivery')">Delivery</button>
       <button id="dock-produktivitas" onclick="goTab('produktivitas')">Produktivitas</button>
       <button id="dock-profil" onclick="goTab('profil')">Profil</button>
     </nav>
   </section>
+
+  <!-- ================= PAKET CETAK 3 LEMBAR (TANPA BPJS) ================= -->
+  <div class="print-pack">
+    <section class="p-sheet">
+      <div class="p-hdr">SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN</div>
+      <div class="p-sub">PT TRI ADI BERSAMA (ANTERAJA) &bull; LMNS0 CILACAP</div>
+      <p>Saya yang bertanda tangan di bawah ini:</p>
+      <table class="p-meta">
+        <tr><td class="l">Nama Mitra</td><td class="c">:</td><td class="p-nama-u"></td></tr>
+        <tr><td class="l">Nomor Mitra</td><td class="c">:</td><td class="p-nik"></td></tr>
+        <tr><td class="l">Nama Layanan</td><td class="c">:</td><td>Mitra SATRIA</td></tr>
+        <tr><td class="l">Tanggal Mulai Layanan</td><td class="c">:</td><td class="p-masuk"></td></tr>
+        <tr><td class="l">No Handphone</td><td class="c">:</td><td class="p-hp"></td></tr>
+        <tr><td class="l">Email Pribadi</td><td class="c">:</td><td class="p-email"></td></tr>
+      </table>
+      <p>Dengan surat ini diberitahukan kepada PT Tri Adi Bersama (selanjutnya disebut “Anteraja”), bahwa sesuai dengan Perjanjian Mitra Kerja, Pasal 6 ayat (2) huruf a, Mitra mengakhiri Perjanjian Mitra Kerja dengan Anteraja lebih awal dan tidak mampu melakukan Layanan karena pertimbangan Mitra dengan penjelasan di bawah ini:</p>
+      <div class="p-box p-alasan"></div>
+      <table class="p-meta">
+        <tr><td class="l">Tanggal Pengajuan</td><td class="c">:</td><td class="p-ajukan"></td></tr>
+        <tr><td class="l">Tanggal Layanan Terakhir</td><td class="c">:</td><td class="p-akhir"></td></tr>
+      </table>
+      <p>Dengan ini diberitahukan kepada Anteraja bahwa hubungan hukum antara Mitra dengan Anteraja berakhir terhitung dari tanggal perjanjian diakhiri. Adapun jika masih ada tanggung jawab dan segala bentuk kewajiban Mitra yang masih terhutang, akan diselesaikan paling lambat 3 (tiga) hari kerja sejak surat ini diterbitkan.</p>
+      <div class="p-sig-right">
+        <div>Cilacap, <span class="p-ajukan"></span></div>
+        <div class="p-sig-space"></div>
+        <div class="p-sig-u p-nama"></div>
+        <div class="p-sig-r">MITRA / KARYAWAN</div>
+      </div>
+    </section>
+
+    <section class="p-sheet">
+      <div class="p-hdr">FORM EXIT INTERVIEW</div>
+      <div class="p-sub">PT TRI ADI BERSAMA</div>
+      <table class="p-meta">
+        <tr><td class="l">NIP</td><td class="c">:</td><td class="p-nik"></td></tr>
+        <tr><td class="l">Nama</td><td class="c">:</td><td class="p-nama"></td></tr>
+        <tr><td class="l">Jabatan</td><td class="c">:</td><td>SATRIA</td></tr>
+        <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td class="p-masuk"></td></tr>
+        <tr><td class="l">Tanggal Pengajuan</td><td class="c">:</td><td class="p-ajukan"></td></tr>
+        <tr><td class="l">Last Working Days / Hari Terakhir</td><td class="c">:</td><td class="p-akhir"></td></tr>
+        <tr><td class="l">No Handphone</td><td class="c">:</td><td class="p-hp"></td></tr>
+        <tr><td class="l">Email Pribadi</td><td class="c">:</td><td class="p-email"></td></tr>
+      </table>
+      <div><strong>1. Alasan Resign</strong></div>
+      <div class="p-box p-alasan"></div>
+      <div><strong>Jika Pindah Kerja</strong> — Perusahaan: ______________________ &nbsp; Tipe Perusahaan: ______________________</div>
+      <div style="margin-top:6px;"><strong>2. Masukan untuk Perusahaan</strong></div><div class="p-box"></div>
+      <div><strong>3. Masukan untuk Atasan</strong></div><div class="p-box"></div>
+      <div><strong>4. Masukan untuk Tim</strong></div><div class="p-box"></div>
+      <div><strong>5. Hal Positif dari Perusahaan</strong></div><div class="p-box"></div>
+      <div><strong>Handover pekerjaan ke</strong> — Nama: ______________________ &nbsp; Jabatan: ______________________</div>
+      <table class="p-sig2">
+        <tr>
+          <td><div>Interviewer,</div><div class="p-sig-space"></div><div class="p-sig-u">AGUS WIDANANG RAHARJO</div><div class="p-sig-r">Leader</div></td>
+          <td><div>Interviewee,</div><div class="p-sig-space"></div><div class="p-sig-u p-nama-u"></div><div class="p-sig-r">Satria yang Mengundurkan Diri</div></td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="p-sheet">
+      <div class="p-hdr">FORM EXIT CLEARANCE</div>
+      <div class="p-sub">PT TRI ADI BERSAMA</div>
+      <table class="p-meta">
+        <tr><td class="l">NIP</td><td class="c">:</td><td class="p-nik"></td></tr>
+        <tr><td class="l">Nama Karyawan</td><td class="c">:</td><td class="p-nama"></td></tr>
+        <tr><td class="l">Jabatan</td><td class="c">:</td><td>Mitra SATRIA</td></tr>
+        <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td class="p-masuk"></td></tr>
+        <tr><td class="l">Tanggal Pengajuan</td><td class="c">:</td><td class="p-ajukan"></td></tr>
+        <tr><td class="l">Tanggal Terakhir Kerja</td><td class="c">:</td><td class="p-akhir"></td></tr>
+        <tr><td class="l">No HP / Email</td><td class="c">:</td><td><span class="p-hp"></span> / <span class="p-email"></span></td></tr>
+      </table>
+      <ol class="p-inst">
+        <li>Silahkan menemui PIC Penerima sesuai urutan pada tabel (HC terakhir).</li>
+        <li>Tabel checklist item diisi oleh PIC Penerima.</li>
+        <li>Pada kolom status item: centang (√) jika item ada, silang (×) jika item tidak ada.</li>
+        <li>Pastikan setiap item telah diverifikasi oleh PIC Penerima sebelum menyerahkan formulir kepada HC.</li>
+        <li>Harap serahkan formulir yang telah diisi kepada HC pada hari terakhir kerja sebelum pukul 16.00.</li>
+      </ol>
+      <table class="p-chk">
+        <thead>
+          <tr><th style="width:22%;">Divisi/Department</th><th style="width:24%;">Item</th><th style="width:11%;">Status (√/×)</th><th style="width:17%;">Keterangan</th><th style="width:11%;">Tanggal</th><th style="width:15%;">PIC Penerima</th></tr>
+        </thead>
+        <tbody>
+          <tr><td rowspan="2">Quality Assurance</td><td>Investigasi Fraud</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Lainnya:</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td rowspan="3">Finance</td><td>Cash Advance</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Petty Cash</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Lainnya:</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td rowspan="3">General Affairs</td><td>Kartu Parkir</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Kunci Loker</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Lainnya:</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td rowspan="4">Operation</td><td>Bluetooth Printer</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Digital Scale</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Tas Kronjo</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Lainnya:</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td rowspan="4">IT Service &amp; Project Coordinator</td><td>Laptop</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Tas Laptop</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Email</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Lainnya:</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td rowspan="5">Human Capital</td><td>ID Card</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Access Card</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Kartu Asuransi</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Mobil RTO</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Lainnya:</td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <div>CILACAP, <span class="p-ajukan"></span></div>
+      <table class="p-sig3">
+        <tr>
+          <td><div>Dibuat Oleh,</div><div class="p-sig-space"></div><div class="p-sig-u p-nama"></div><div class="p-sig-r">Satria yang Mengundurkan Diri</div></td>
+          <td><div>Diketahui Oleh,</div><div class="p-sig-space"></div><div class="p-sig-u">AGUS WIDANANG RAHARJO</div><div class="p-sig-r">Leader</div></td>
+          <td><div>Disetujui Oleh,</div><div class="p-sig-space"></div><div class="p-sig-u">YOHANES ARIO HUTOMO</div><div class="p-sig-r">HC</div></td>
+        </tr>
+      </table>
+    </section>
+  </div>
 
   <div id="helpBackdrop" class="backdrop hidden" onclick="if(event.target===this)closeHelpSheet()">
     <div class="sheet">
@@ -609,12 +774,25 @@
 
     const THEME_KEY = 'lmns0_theme';
     const APP_TZ = 'Asia/Jakarta';
+    const BLN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const ROLE_RULES = {
-      leader:      { label: 'Leader',      canDelivery: true,  isTeam: true },
-      coordinator: { label: 'Coordinator', canDelivery: true,  isTeam: true },
-      manager:     { label: 'Manager',     canDelivery: true,  isTeam: true },
-      kurir:       { label: 'Kurir',       canDelivery: false, isTeam: false },
-      dw:          { label: 'DW',          canDelivery: false, isTeam: false }
+      leader:      { label: 'Leader',      isTeam: true },
+      coordinator: { label: 'Coordinator', isTeam: true },
+      manager:     { label: 'Manager',     isTeam: true },
+      kurir:       { label: 'Kurir',       isTeam: false },
+      dw:          { label: 'DW',          isTeam: false }
+    };
+    const PROF_MENUS = {
+      team: [
+        { id: 'sub-add-staff', tag: 'SDM', name: 'Daftarkan Satria' },
+        { id: 'sub-password', tag: 'Keamanan', name: 'Ganti Password' },
+        { id: 'sub-deactivate', tag: 'SDM', name: 'Nonaktifkan Satria' },
+        { id: 'sub-resign-pdf', tag: 'PDF', name: 'Surat Pengunduran Diri' }
+      ],
+      self: [
+        { id: 'sub-password', tag: 'Keamanan', name: 'Ganti Password' },
+        { id: 'sub-email', tag: 'Akun', name: 'Email Pemulihan' }
+      ]
     };
 
     let currentUser = null;
@@ -623,41 +801,69 @@
     let staffList = [];
     let records = [];
     let period = 'month';
+    let activeTab = 'ringkasan';
+    let activeSub = null;
     let isEnteringApp = false;
 
-    function getTheme() {
-      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
+    function getTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
     function applyTheme(theme) {
       const next = theme === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', next);
       try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
-      document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
-        btn.textContent = next === 'dark' ? 'Terang' : 'Gelap';
-      });
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => { btn.textContent = next === 'dark' ? 'Terang' : 'Gelap'; });
       document.getElementById('btnThemeLight')?.classList.toggle('active', next === 'light');
       document.getElementById('btnThemeDark')?.classList.toggle('active', next === 'dark');
     }
     function toggleTheme() { applyTheme(getTheme() === 'dark' ? 'light' : 'dark'); }
 
     function todayStr() {
-      return new Intl.DateTimeFormat('en-CA', {
-        timeZone: APP_TZ,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).format(new Date());
+      return new Intl.DateTimeFormat('en-CA', { timeZone: APP_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     }
-
     function parseIsoDateUtc(ymd) {
       const [y, m, d] = String(ymd).split('-').map(Number);
       return Date.UTC(y, (m || 1) - 1, d || 1);
     }
+    function toIsoFromDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function fmtIdLong(iso) {
+      if (!iso) return '-';
+      const [y, m, d] = iso.split('-');
+      return `${Number(d)} ${BLN_ID[Number(m) - 1] || m} ${y}`;
+    }
+    function shiftIso(ymd, deltaDays) {
+      const [y, m, d] = String(ymd).split('-').map(Number);
+      const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + deltaDays));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    function monthBounds(ym) {
+      const [y, m] = String(ym).split('-').map(Number);
+      const start = `${ym}-01`;
+      const endDt = new Date(Date.UTC(y, m, 0));
+      const end = `${endDt.getUTCFullYear()}-${String(endDt.getUTCMonth() + 1).padStart(2, '0')}-${String(endDt.getUTCDate()).padStart(2, '0')}`;
+      return { start, end };
+    }
 
-    function setToday() {
-      document.getElementById('tglInput').value = todayStr();
+    function setQuickDate(offsetDays) {
+      const iso = shiftIso(todayStr(), offsetDays);
+      document.getElementById('tglInput').value = iso;
+      onDateChange(iso);
+    }
+    function onDateChange(val) {
+      if (!val) return;
+      document.getElementById('monthPicker').value = val.slice(0, 7);
       renderProductivity();
       syncFormWithKey();
+    }
+    async function onMonthChange(ym) {
+      if (!ym) return;
+      const { start } = monthBounds(ym);
+      const cur = document.getElementById('tglInput').value || todayStr();
+      if (!cur.startsWith(ym)) document.getElementById('tglInput').value = start;
+      renderProductivity();
     }
 
     function togglePass() {
@@ -667,7 +873,6 @@
       inp.type = hide ? 'text' : 'password';
       btn.textContent = hide ? 'Sembunyi' : 'Lihat';
     }
-
     function toggleNewPass() {
       const inp = document.getElementById('newPassInput');
       const conf = document.getElementById('confirmPassInput');
@@ -682,61 +887,37 @@
       const p1 = document.getElementById('newPassInput').value;
       const p2 = document.getElementById('confirmPassInput').value;
 
-      if (!p1 || p1.length < 6) {
-        statusEl.textContent = 'Password baru minimal 6 karakter.';
-        statusEl.style.color = 'var(--crimson)';
-        return;
-      }
-      if (p1 !== p2) {
-        statusEl.textContent = 'Konfirmasi password tidak sama.';
-        statusEl.style.color = 'var(--crimson)';
-        return;
-      }
+      if (!p1 || p1.length < 6) { statusEl.textContent = 'Password baru minimal 6 karakter.'; statusEl.style.color = 'var(--crimson)'; return; }
+      if (p1 !== p2) { statusEl.textContent = 'Konfirmasi password tidak sama.'; statusEl.style.color = 'var(--crimson)'; return; }
 
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
-      statusEl.textContent = '';
-
+      btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
       try {
         const { error } = await sb.auth.updateUser({ password: p1 });
-        if (error) {
-          statusEl.textContent = 'Gagal ganti password: ' + error.message;
-          statusEl.style.color = 'var(--crimson)';
-          return;
-        }
+        if (error) { statusEl.textContent = 'Gagal ganti password: ' + error.message; statusEl.style.color = 'var(--crimson)'; return; }
         document.getElementById('newPassInput').value = '';
         document.getElementById('confirmPassInput').value = '';
-        statusEl.textContent = 'Password berhasil diperbarui.';
-        statusEl.style.color = 'var(--emerald)';
+        statusEl.textContent = 'Password berhasil diperbarui.'; statusEl.style.color = 'var(--emerald)';
         notify('Password berhasil diganti');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Simpan Password Baru';
+        btn.disabled = false; btn.textContent = 'Simpan Password Baru';
       }
     }
 
     function openHelpSheet() { document.getElementById('helpBackdrop').classList.remove('hidden'); }
     function closeHelpSheet() { document.getElementById('helpBackdrop').classList.add('hidden'); }
     function hideAuthError() { document.getElementById('authError')?.classList.add('hidden'); }
-
     function formatAuthError(msg) {
       const raw = String(msg || '').toLowerCase();
-      if (raw.includes('invalid login credentials')) {
-        return 'NIK atau password salah. Periksa kembali atau hubungi Leader/Coordinator LMNS0 Cilacap.';
-      }
-      if (raw.includes('email rate limit') || raw.includes('rate limit')) {
-        return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
-      }
+      if (raw.includes('invalid login credentials')) return 'NIK atau password salah. Periksa kembali atau hubungi Leader/Coordinator LMNS0 Cilacap.';
+      if (raw.includes('rate limit')) return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
       return msg || 'Login gagal. Periksa kembali NIK dan password Anda.';
     }
-
     function showAuthError(msg) {
       const el = document.getElementById('authError');
       el.textContent = formatAuthError(msg);
       el.classList.remove('hidden');
       el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-
     function initials(name) {
       return (name || 'LM').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'LM';
     }
@@ -753,34 +934,20 @@
       e.preventDefault();
       const btn = document.getElementById('btnLogin');
       hideAuthError();
-
       const nik = document.getElementById('nikInput').value.trim();
       const password = document.getElementById('passInput').value;
-      if (!nik || !password) {
-        showAuthError('NIK dan password wajib diisi.');
-        return;
-      }
-
-      if (document.getElementById('rememberNik').checked) {
-        try { localStorage.setItem('lmns0_last_nik', nik); } catch (_) {}
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Memeriksa akun...';
-
+      if (!nik || !password) { showAuthError('NIK dan password wajib diisi.'); return; }
+      if (document.getElementById('rememberNik').checked) { try { localStorage.setItem('lmns0_last_nik', nik); } catch (_) {} }
+      btn.disabled = true; btn.textContent = 'Memeriksa akun...';
       try {
         const email = await resolveEmailByNik(nik);
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          showAuthError(error.message || 'NIK atau password salah.');
-          return;
-        }
+        if (error) { showAuthError(error.message || 'NIK atau password salah.'); return; }
         if (data?.user) await enterApp(data.user);
       } catch (err) {
         showAuthError(err?.message || 'Terjadi gangguan saat login.');
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Masuk ke Dashboard';
+        btn.disabled = false; btn.textContent = 'Masuk ke Dashboard';
       }
     }
 
@@ -794,7 +961,6 @@
           .select('id, nik, nama, zona, role')
           .eq('id', user.id)
           .single();
-
         if (error || !profile) {
           await sb.auth.signOut();
           document.getElementById('appView').classList.add('hidden');
@@ -802,14 +968,15 @@
           showAuthError('Profil belum terhubung di tabel profiles.');
           return;
         }
-
         activeProfile = profile;
         currentRole = (profile.role || 'kurir').toLowerCase();
         if (!ROLE_RULES[currentRole]) currentRole = 'kurir';
 
+        const today = todayStr();
+        document.getElementById('tglInput').value = today;
+        document.getElementById('monthPicker').value = today.slice(0, 7);
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('appView').classList.remove('hidden');
-        setToday();
         applyRole();
         goTab('ringkasan');
         await syncAll();
@@ -820,51 +987,54 @@
 
     async function logout() {
       await sb.auth.signOut();
-      currentUser = null;
-      activeProfile = null;
+      currentUser = null; activeProfile = null;
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
 
+    function closeAllSubs() {
+      document.querySelectorAll('#v-produktivitas [id^="ps-"], #v-profil [id^="sub-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById('prodRoot')?.classList.remove('hidden');
+      document.getElementById('profRoot')?.classList.remove('hidden');
+      activeSub = null;
+      document.getElementById('btnHeaderBack')?.classList.add('hidden');
+    }
     function goTab(tab) {
-      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
-      if (tab === 'delivery' && !rule.canDelivery) {
-        notify('Menu Delivery hanya untuk Leader, Coordinator, dan Manager');
-        tab = 'ringkasan';
-      }
-      const titles = {
-        ringkasan: 'Ringkasan LMNS0',
-        delivery: 'Pantauan Delivery',
-        produktivitas: 'Produktivitas LMNS0',
-        profil: 'Profil & Pengaturan'
-      };
-      ['ringkasan', 'delivery', 'produktivitas', 'profil'].forEach(k => {
+      activeTab = tab;
+      closeAllSubs();
+      const titles = { ringkasan: 'Ringkasan LMNS0', produktivitas: 'Produktivitas LMNS0', profil: 'Profil & Akses' };
+      ['ringkasan', 'produktivitas', 'profil'].forEach(k => {
         document.getElementById('v-' + k).classList.toggle('hidden', k !== tab);
         document.getElementById('dock-' + k).classList.toggle('active', k === tab);
       });
-      document.getElementById('viewTitle').textContent = titles[tab];
+      document.getElementById('viewTitle').textContent = titles[tab] || 'LMNS0 Cilacap';
     }
-
-    function jumpDelivery(filterName) {
-      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
-      if (!rule.canDelivery) {
-        goTab('produktivitas');
-        notify('Akses Delivery dibatasi; dialihkan ke Produktivitas');
-        return;
-      }
-      document.getElementById('delFilterTag').textContent = filterName;
-      goTab('delivery');
-      notify('Filter aktif: ' + filterName);
+    function openProdSub(id, title) {
+      closeAllSubs();
+      document.getElementById('prodRoot').classList.add('hidden');
+      document.getElementById(id)?.classList.remove('hidden');
+      activeSub = id;
+      document.getElementById('btnHeaderBack').classList.remove('hidden');
+      document.getElementById('viewTitle').textContent = title;
+      if (id === 'ps-input') syncFormWithKey();
+    }
+    function openProfSub(id, title) {
+      closeAllSubs();
+      document.getElementById('profRoot').classList.add('hidden');
+      document.getElementById(id)?.classList.remove('hidden');
+      activeSub = id;
+      document.getElementById('btnHeaderBack').classList.remove('hidden');
+      document.getElementById('viewTitle').textContent = title;
+    }
+    function handleHeaderBack() {
+      if (activeSub) goTab(activeTab);
     }
 
     function setPeriod(p) {
       period = p;
-      document.querySelectorAll('#kpiPeriodSeg button, #prodPeriodSeg button').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.p === p);
-      });
+      document.querySelectorAll('#prodPeriodSeg button').forEach(btn => btn.classList.toggle('active', btn.dataset.p === p));
       renderProductivity();
     }
-
     function inPeriod(tglStr, anchorStr) {
       const anchorMs = parseIsoDateUtc(anchorStr);
       const curMs = parseIsoDateUtc(tglStr);
@@ -876,35 +1046,54 @@
       return cur.getUTCFullYear() === anchor.getUTCFullYear() && cur.getUTCMonth() === anchor.getUTCMonth();
     }
 
+    function renderProfileMenus() {
+      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
+      const list = rule.isTeam ? PROF_MENUS.team : PROF_MENUS.self;
+      document.getElementById('profMenuCount').textContent = `${list.length} Menu`;
+      const grid = document.getElementById('profMenuGrid');
+      grid.innerHTML = list.map(m => `
+        <button type="button" class="menu-card" data-sub="${esc(m.id)}" data-title="${esc(m.name)}">
+          <div class="menu-card-top"><span class="menu-tag">${esc(m.tag)}</span><span class="menu-arrow">&rarr;</span></div>
+          <div class="menu-title">${esc(m.name)}</div>
+        </button>`).join('');
+      grid.querySelectorAll('.menu-card').forEach(btn => {
+        btn.addEventListener('click', () => openProfSub(btn.dataset.sub, btn.dataset.title));
+      });
+    }
+
     function applyRole() {
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
-      document.getElementById('dock-delivery')?.classList.toggle('hidden', !rule.canDelivery);
-      ['kpiComplianceCard', 'zoneCard', 'compliancePanel', 'zoneFilter'].forEach(id => {
-        document.getElementById(id)?.classList.toggle('hidden', !rule.isTeam);
-      });
+      document.getElementById('zoneFilterWrap')?.classList.toggle('hidden', !rule.isTeam);
+      document.getElementById('btnCopyMissingRingkasan')?.classList.toggle('hidden', !rule.isTeam);
       document.getElementById('roleSub').textContent = rule.isTeam
         ? `Akses ${rule.label} • Staging Store Cilacap`
         : `Akses ${rule.label} • Cakupan Sendiri`;
-      document.getElementById('kpiProdTitle').textContent = rule.isTeam ? 'Capaian Tim' : 'Capaian Saya';
+      document.getElementById('kpiMonthTitle').textContent = rule.isTeam ? 'Rekap Bulanan Tim' : 'Rekap Bulanan Saya';
       document.getElementById('breakdownTitle').textContent = rule.isTeam ? 'Produktivitas Satria' : 'Riwayat Produktivitas Saya';
       document.getElementById('profAvatar').textContent = initials(activeProfile.nama);
       document.getElementById('profName').textContent = (activeProfile.nama || activeProfile.nik).toUpperCase();
       document.getElementById('profSub').textContent = `${rule.label} • ${activeProfile.nik} • ${activeProfile.zona || 'LMNS0 Cilacap'}`;
+      renderProfileMenus();
     }
 
-    function populateZones() {
+    function populateZonesAndStaff() {
       const zones = [...new Set(staffList.map(s => s.zona).filter(Boolean))];
-      const sel = document.getElementById('zoneFilter');
-      const prev = sel.value || 'ALL';
-      sel.innerHTML = `<option value="ALL">Semua Zona</option>` + zones.map(z => `<option value="${z}">${z}</option>`).join('');
-      sel.value = zones.includes(prev) ? prev : 'ALL';
+      const zSel = document.getElementById('zoneFilter');
+      const prevZ = zSel.value || 'ALL';
+      zSel.innerHTML = `<option value="ALL">Semua Zona</option>` + zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('');
+      zSel.value = zones.includes(prevZ) ? prevZ : 'ALL';
+
+      const dSel = document.getElementById('deactSelect');
+      if (dSel) {
+        dSel.innerHTML = staffList.map(s => `<option value="${esc(s.nik)}">${esc(s.nama)} (${esc(s.nik)})</option>`).join('');
+      }
     }
 
     function initNikSelect() {
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
       const sel = document.getElementById('nikSelect');
       const list = rule.isTeam ? (staffList.length ? staffList : [activeProfile]) : [activeProfile];
-      sel.innerHTML = list.map(s => `<option value="${s.nik}">${s.nik} - ${s.nama} (${s.zona || 'LMNS0 Cilacap'})</option>`).join('');
+      sel.innerHTML = list.map(s => `<option value="${esc(s.nik)}">${esc(s.nik)} - ${esc(s.nama)} (${esc(s.zona || 'LMNS0 Cilacap')})</option>`).join('');
       sel.value = activeProfile.nik;
       sel.disabled = !rule.isTeam;
       syncFormWithKey();
@@ -933,21 +1122,17 @@
 
       const cols = 'tanggal, nik, non_cod, cod, pu, pend_del, pend_pu, alasan, updated_at';
       const prodReq = rule.isTeam
-        ? sb.from('productivity_daily').select(cols).order('tanggal', { ascending: false }).limit(300)
+        ? sb.from('productivity_daily').select(cols).order('tanggal', { ascending: false }).limit(500)
         : sb.from('productivity_daily').select(cols).eq('nik', cleanNik).order('tanggal', { ascending: false }).limit(180);
 
       const [profRes, prodRes] = await Promise.all([profReq, prodReq]);
       if (profRes.error) throw profRes.error;
       if (prodRes.error) throw prodRes.error;
 
-      staffList = (profRes.data || []).map(p => ({
-        ...p,
-        nik: String(p.nik || '').trim(),
-        zona: p.zona || 'LMNS0 Cilacap'
-      }));
+      staffList = (profRes.data || []).map(p => ({ ...p, nik: String(p.nik || '').trim(), zona: p.zona || 'LMNS0 Cilacap' }));
       records = (prodRes.data || []).map(mapRow);
 
-      populateZones();
+      populateZonesAndStaff();
       initNikSelect();
       renderProductivity();
     }
@@ -997,52 +1182,37 @@
         pu: Math.max(0, Number(document.getElementById('fPu').value || 0)),
         pend_del: Math.max(0, Number(document.getElementById('fPendDel').value || 0)),
         pend_pu: Math.max(0, Number(document.getElementById('fPendPu').value || 0)),
-       alasan: document.getElementById('fAlasan').value.trim() || '-',
+        alasan: document.getElementById('fAlasan').value.trim() || '-',
         updated_at: new Date().toISOString()
       };
 
-      btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
         const { error } = await sb.from('productivity_daily').upsert(payload, { onConflict: 'tanggal,nik' });
-        if (error) {
-          notify('Gagal simpan: ' + error.message);
-          return;
-        }
+        if (error) { notify('Gagal simpan: ' + error.message); return; }
         const jam = new Date().toLocaleTimeString('id-ID', { timeZone: APP_TZ, hour: '2-digit', minute: '2-digit' });
         document.getElementById('lastUpsertInfo').textContent = `Tersimpan ${jam} WIB • Kunci (${tanggal}, ${payload.nik})`;
         notify('Data tersimpan (upsert)');
         await syncAll();
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Simpan Laporan';
+        btn.disabled = false; btn.textContent = 'Simpan Laporan';
       }
     }
 
-    function loadFromDropdown(selectId) {
-      const nik = document.getElementById(selectId).value;
-      if (!nik) return notify('Tidak ada personel pada pilihan ini');
-      document.getElementById('nikSelect').value = nik;
-      syncFormWithKey();
-      window.scrollTo({ top: 320, behavior: 'smooth' });
+    function openInputForNik(nik) {
+      goTab('produktivitas');
+      openProdSub('ps-input', 'Input Laporan');
+      if (nik) { document.getElementById('nikSelect').value = nik; syncFormWithKey(); }
     }
 
-    function summarizeRange(list, anchorStr, mode) {
-      const anchorMs = parseIsoDateUtc(anchorStr);
-      const anchor = new Date(anchorMs);
-      const filtered = list.filter(r => {
-        const curMs = parseIsoDateUtc(r.tanggal);
-        const diffDays = (anchorMs - curMs) / 86400000;
-        if (mode === 'day') return r.tanggal === anchorStr;
-        if (mode === 'week') return diffDays >= 0 && diffDays < 7;
-        const cur = new Date(curMs);
-        return cur.getUTCFullYear() === anchor.getUTCFullYear() && cur.getUTCMonth() === anchor.getUTCMonth();
-      });
-      return filtered.reduce((acc, r) => {
-        acc.cod += r.cod; acc.nonCod += r.nonCod; acc.pu += r.pu;
-        acc.pend += r.pendDel + r.pendPu; acc.total += r.cod + r.nonCod + r.pu; acc.count += 1;
-        return acc;
-      }, { cod: 0, nonCod: 0, pu: 0, pend: 0, total: 0, count: 0 });
+    function summarizeRange(list, startStr, endStr) {
+      return list
+        .filter(r => r.tanggal >= startStr && r.tanggal <= endStr)
+        .reduce((acc, r) => {
+          acc.cod += r.cod; acc.nonCod += r.nonCod; acc.pu += r.pu;
+          acc.pend += r.pendDel + r.pendPu; acc.total += r.cod + r.nonCod + r.pu; acc.count += 1;
+          return acc;
+        }, { cod: 0, nonCod: 0, pu: 0, pend: 0, total: 0, count: 0 });
     }
 
     function renderPeriodBreakdown(scoped, tgl) {
@@ -1052,16 +1222,22 @@
       badge.textContent = tgl;
 
       const scopedRecs = records.filter(r => scoped.some(s => s.nik === r.nik));
+      const yesterday = shiftIso(tgl, -1);
+      const weekStart = shiftIso(tgl, -6);
+      const { start: mStart, end: mEnd } = monthBounds(tgl.slice(0, 7));
+
       const rows = [
-        { label: 'Harian', data: summarizeRange(scopedRecs, tgl, 'day') },
-        { label: 'Mingguan (7 Hari)', data: summarizeRange(scopedRecs, tgl, 'week') },
-        { label: 'Bulanan', data: summarizeRange(scopedRecs, tgl, 'month') }
+        { label: 'Hari Ini', range: tgl, data: summarizeRange(scopedRecs, tgl, tgl) },
+        { label: 'Kemarin', range: yesterday, data: summarizeRange(scopedRecs, yesterday, yesterday) },
+        { label: 'Mingguan (7 Hari)', range: `${weekStart} s/d ${tgl}`, data: summarizeRange(scopedRecs, weekStart, tgl) },
+        { label: 'Bulanan', range: `${mStart} s/d ${mEnd}`, data: summarizeRange(scopedRecs, mStart, mEnd) }
       ];
 
-      box.innerHTML = rows.map(({ label, data }) => `
+      box.innerHTML = rows.map(({ label, range, data }) => `
         <div class="row-item" style="cursor:default;">
           <div>
-            <div class="row-main">${label} <span class="pill">${data.count} laporan</span></div>
+            <div class="row-main">${esc(label)} <span class="pill">${data.count} laporan</span></div>
+            <div class="row-sub">${esc(range)}</div>
             <div class="metrics-inline">
               <span class="m-tag">COD ${data.cod}</span><span class="m-tag">Non-COD ${data.nonCod}</span>
               <span class="m-tag">Pickup ${data.pu}</span><span class="m-tag pend">Pending ${data.pend}</span>
@@ -1075,59 +1251,58 @@
       if (!activeProfile) return;
       const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
       const tgl = document.getElementById('tglInput').value || todayStr();
+      const ym = document.getElementById('monthPicker').value || tgl.slice(0, 7);
+      const { start: mStart, end: mEnd } = monthBounds(ym);
       const zone = document.getElementById('zoneFilter').value || 'ALL';
       const limitVal = document.getElementById('limitSelect').value;
 
       const baseStaff = staffList.length ? staffList : [activeProfile];
       const scoped = baseStaff.filter(s => (rule.isTeam || s.nik === String(activeProfile.nik).trim()) && (zone === 'ALL' || s.zona === zone));
-      const dayRecs = records.filter(r => r.tanggal === tgl && scoped.some(s => s.nik === r.nik));
+      const scopedRecs = records.filter(r => scoped.some(s => s.nik === r.nik));
+
+      // Ringkasan Bulanan (awal s/d akhir bulan)
+      const monthSum = summarizeRange(scopedRecs, mStart, mEnd);
+      document.getElementById('monthRangeText').textContent = `Awal s/d akhir bulan: ${mStart} s/d ${mEnd}`;
+      document.getElementById('kCod').textContent = monthSum.cod;
+      document.getElementById('kNonCod').textContent = monthSum.nonCod;
+      document.getElementById('kPu').textContent = monthSum.pu;
+      document.getElementById('kPend').textContent = monthSum.pend;
+
+      // Ringkasan Harian
+      const daySum = summarizeRange(scopedRecs, tgl, tgl);
+      document.getElementById('kpiDayBadge').textContent = tgl;
+      document.getElementById('dCod').textContent = daySum.cod;
+      document.getElementById('dNonCod').textContent = daySum.nonCod;
+      document.getElementById('dPu').textContent = daySum.pu;
+      document.getElementById('dPend').textContent = daySum.pend;
+
+      // Belum Lapor Hari Ini
+      const dayRecs = scopedRecs.filter(r => r.tanggal === tgl);
       const doneSet = new Set(dayRecs.map(r => r.nik));
       const missing = scoped.filter(s => !doneSet.has(s.nik));
       const done = scoped.filter(s => doneSet.has(s.nik));
 
-      document.getElementById('compBadge').textContent = `${done.length} / ${scoped.length}`;
-      document.getElementById('kpiCompBadge').textContent = `${done.length} / ${scoped.length}`;
-      document.getElementById('kpiMissingText').textContent = `Belum mengisi (${missing.length} Orang)`;
+      document.getElementById('kpiCompBadge').textContent = `${done.length} / ${scoped.length} sudah`;
       document.getElementById('kpiCompBar').style.width = `${scoped.length ? Math.round((done.length / scoped.length) * 100) : 0}%`;
 
-      document.getElementById('missingCount').textContent = `(${missing.length})`;
-      document.getElementById('doneCount').textContent = `(${done.length})`;
-      document.getElementById('missingSelect').innerHTML = missing.length
-        ? missing.map(s => `<option value="${s.nik}">${s.nama} — ${s.zona}</option>`).join('')
-        : '<option value="">Semua sudah mengisi</option>';
-      document.getElementById('doneSelect').innerHTML = done.length
-        ? done.map(s => `<option value="${s.nik}">${s.nama} — ${s.zona}</option>`).join('')
-        : '<option value="">Belum ada laporan</option>';
+      const missingBox = document.getElementById('kpiMissingList');
+      if (rule.isTeam) {
+        missingBox.innerHTML = missing.length
+          ? missing.map(s => `
+              <div class="row-item" onclick="openInputForNik('${esc(s.nik)}')">
+                <div><div class="row-main">${esc(s.nama)}</div><div class="row-sub">${esc(s.nik)} &bull; ${esc(s.zona)}</div></div>
+                <span class="chip-btn active">Isi</span>
+              </div>`).join('')
+          : '<div class="row-sub" style="color:var(--emerald);font-weight:700;">Semua Satria sudah mengisi laporan hari ini.</div>';
+      } else {
+        const selfDone = doneSet.has(String(activeProfile.nik).trim());
+        missingBox.innerHTML = selfDone
+          ? '<div class="row-sub" style="color:var(--emerald);font-weight:700;">Anda sudah mengisi laporan hari ini.</div>'
+          : `<div class="row-item" onclick="openInputForNik('${esc(activeProfile.nik)}')"><div><div class="row-main">Anda belum mengisi laporan hari ini</div><div class="row-sub">${esc(tgl)}</div></div><span class="chip-btn active">Isi Sekarang</span></div>`;
+      }
 
-      const periodRecs = records.filter(r => scoped.some(s => s.nik === r.nik) && inPeriod(r.tanggal, tgl));
-      const sum = periodRecs.reduce((acc, r) => {
-        acc.cod += r.cod; acc.nonCod += r.nonCod; acc.pu += r.pu; acc.pend += r.pendDel + r.pendPu;
-        return acc;
-      }, { cod: 0, nonCod: 0, pu: 0, pend: 0 });
-      document.getElementById('kCod').textContent = sum.cod;
-      document.getElementById('kNonCod').textContent = sum.nonCod;
-      document.getElementById('kPu').textContent = sum.pu;
-      document.getElementById('kPend').textContent = sum.pend;
-      document.getElementById('stripPend').textContent = sum.pend;
-      document.getElementById('puPill').textContent = `${sum.pu} Pickup`;
-
-      const zonesMap = {};
-      baseStaff.forEach(s => {
-        const z = s.zona || 'LMNS0 Cilacap';
-        zonesMap[z] = zonesMap[z] || { pend: 0, staff: 0 };
-        zonesMap[z].staff++;
-      });
-      periodRecs.forEach(r => {
-        const s = baseStaff.find(x => x.nik === r.nik);
-        const z = s?.zona || 'LMNS0 Cilacap';
-        if (zonesMap[z]) zonesMap[z].pend += r.pendDel + r.pendPu;
-      });
-      document.getElementById('zoneList').innerHTML = Object.entries(zonesMap).map(([z, v]) => `
-        <div class="row-item" onclick="jumpDelivery('Zona ${z}')">
-          <div><div class="row-main">${z}</div><div class="row-sub">${v.staff} personel terdaftar</div></div>
-          <span class="pill ${v.pend > 0 ? 'warn' : 'ok'}">${v.pend} pending</span>
-        </div>`).join('') || '<div class="row-sub">Belum ada data zona.</div>';
-
+      // Produktivitas Breakdown & Riwayat
+      const periodRecs = scopedRecs.filter(r => inPeriod(r.tanggal, tgl));
       const bList = document.getElementById('breakdownList');
       if (rule.isTeam) {
         const rows = scoped.map(s => {
@@ -1140,9 +1315,9 @@
         }).sort((a, b) => b.total - a.total);
         const limited = limitVal === 'ALL' ? rows : rows.slice(0, Number(limitVal));
         bList.innerHTML = limited.map(r => `
-          <div class="row-item" onclick="document.getElementById('nikSelect').value='${r.nik}';syncFormWithKey();">
+          <div class="row-item" onclick="openInputForNik('${esc(r.nik)}')">
             <div>
-              <div class="row-main">${r.nama} <span class="pill">${r.zona}</span></div>
+              <div class="row-main">${esc(r.nama)} <span class="pill">${esc(r.zona)}</span></div>
               <div class="metrics-inline">
                 <span class="m-tag">COD ${r.cod}</span><span class="m-tag">Non-COD ${r.nonCod}</span>
                 <span class="m-tag">Pickup ${r.pu}</span><span class="m-tag pend">Pending ${r.pend}</span>
@@ -1154,9 +1329,9 @@
         const sorted = [...periodRecs].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
         const limited = limitVal === 'ALL' ? sorted : sorted.slice(0, Number(limitVal));
         bList.innerHTML = limited.length ? limited.map(r => `
-          <div class="row-item" onclick="document.getElementById('tglInput').value='${r.tanggal}';syncFormWithKey();">
+          <div class="row-item" onclick="document.getElementById('tglInput').value='${esc(r.tanggal)}';openInputForNik('${esc(activeProfile.nik)}');">
             <div>
-              <div class="row-main">${r.tanggal}</div>
+              <div class="row-main">${esc(r.tanggal)}</div>
               <div class="metrics-inline">
                 <span class="m-tag">COD ${r.cod}</span><span class="m-tag">Non-COD ${r.nonCod}</span>
                 <span class="m-tag">Pickup ${r.pu}</span><span class="m-tag pend">Pending ${r.pendDel + r.pendPu}</span>
@@ -1166,26 +1341,17 @@
           </div>`).join('') : '<div class="row-sub">Belum ada data pada periode ini.</div>';
       }
 
+      // Edit List
       document.getElementById('recCount').textContent = `${dayRecs.length} data`;
       document.getElementById('recordsList').innerHTML = dayRecs.length
         ? dayRecs.map(r => {
             const s = baseStaff.find(x => x.nik === r.nik) || { nama: r.nik, zona: '-' };
-            return `<div class="row-item" onclick="document.getElementById('nikSelect').value='${r.nik}';syncFormWithKey();">
-              <div><div class="row-main">${s.nama} <span class="pill">${s.zona}</span></div>
+            return `<div class="row-item" onclick="openInputForNik('${esc(r.nik)}')">
+              <div><div class="row-main">${esc(s.nama)} <span class="pill">${esc(s.zona)}</span></div>
               <div class="row-sub">COD ${r.cod} &bull; Non-COD ${r.nonCod} &bull; PU ${r.pu} &bull; Pend ${r.pendDel + r.pendPu}</div></div>
               <span class="chip-btn">Edit</span></div>`;
           }).join('')
-        : '<div class="row-sub">Belum ada rekap tersimpan untuk tanggal ini.</div>';
-
-      document.getElementById('deliveryList').innerHTML = records.length
-        ? records.slice(0, 50).map(r => {
-            const s = baseStaff.find(x => x.nik === r.nik) || { nama: r.nik, zona: '-' };
-            return `<div class="row-item">
-              <div><div class="row-main">${s.nama} <span class="pill">${r.tanggal}</span></div>
-              <div class="row-sub">${s.zona} &bull; COD ${r.cod} &bull; Non-COD ${r.nonCod} &bull; PU ${r.pu}</div></div>
-              <span class="pill ${(r.pendDel + r.pendPu) > 0 ? 'warn' : 'ok'}">Pend ${r.pendDel + r.pendPu}</span></div>`;
-          }).join('')
-        : '<div class="row-sub">Belum ada data tersinkron.</div>';
+        : '<div class="row-sub">Belum ada laporan tersimpan untuk tanggal ini.</div>';
 
       renderPeriodBreakdown(scoped, tgl);
     }
@@ -1197,24 +1363,26 @@
       notify('Rekap WA disalin');
     }
 
-    function toggleCompBody() {
-      const body = document.getElementById('compBody');
-      const btn = document.getElementById('btnToggleComp');
-      const hidden = body.classList.toggle('hidden');
-      btn.textContent = hidden ? 'Tampil' : 'Sembunyi';
+    function setPrintCls(c, v) { document.querySelectorAll('.' + c).forEach(el => { el.textContent = v; }); }
+    function syncPrint() {
+      const nama = document.getElementById('rNama')?.value.trim() || '-';
+      setPrintCls('p-nama', nama);
+      setPrintCls('p-nama-u', nama.toUpperCase());
+      setPrintCls('p-nik', document.getElementById('rNik')?.value.trim() || '-');
+      setPrintCls('p-masuk', fmtIdLong(document.getElementById('rMasuk')?.value));
+      setPrintCls('p-ajukan', fmtIdLong(document.getElementById('rAjukan')?.value));
+      setPrintCls('p-akhir', fmtIdLong(document.getElementById('rAkhir')?.value));
+      setPrintCls('p-hp', document.getElementById('rHp')?.value.trim() || '-');
+      setPrintCls('p-email', document.getElementById('rEmail')?.value.trim() || '-');
+      setPrintCls('p-alasan', document.getElementById('rAlasan')?.value.trim() || '-');
     }
 
     async function runSync(btn) {
       if (btn.classList.contains('is-syncing')) return;
       btn.classList.add('is-syncing');
-      try {
-        await syncAll();
-        notify('Data berhasil disinkronkan');
-      } catch (err) {
-        notify('Gagal sync: ' + (err.message || err));
-      } finally {
-        btn.classList.remove('is-syncing');
-      }
+      try { await syncAll(); notify('Data berhasil disinkronkan'); }
+      catch (err) { notify('Gagal sync: ' + (err.message || err)); }
+      finally { btn.classList.remove('is-syncing'); }
     }
 
     function notify(msg) {
@@ -1224,17 +1392,15 @@
     }
 
     applyTheme(getTheme());
+    syncPrint();
     try {
       const savedNik = localStorage.getItem('lmns0_last_nik');
       if (savedNik) document.getElementById('nikInput').value = savedNik;
     } catch (_) {}
 
     sb.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session?.user && !activeProfile) {
-        enterApp(session.user);
-      }
+      if (event === 'SIGNED_IN' && session?.user && !activeProfile) enterApp(session.user);
     });
-
     sb.auth.getSession().then(({ data }) => {
       if (data?.session?.user) enterApp(data.session.user);
     });
