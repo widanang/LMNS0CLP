@@ -643,7 +643,7 @@
           </div>
           <div class="field">
             <label>Jabatan / Layanan</label>
-            <input id="rJabatan" type="text" value="SATRIA PROJECT" oninput="syncPrint()" />
+            <input id="rJabatan" type="text" value="SATRIA" oninput="syncPrint()" />
           </div>
           <div class="form-grid-3">
             <div class="field"><label>Tanggal Masuk</label><input id="rMasuk" type="date" oninput="syncPrint()" /></div>
@@ -655,6 +655,14 @@
             <div class="field"><label>Email Pribadi</label><input id="rEmail" type="email" oninput="syncPrint()" /></div>
           </div>
           <div class="field"><label>Alasan Resign</label><textarea id="rAlasan" placeholder="Permintaan Sendiri" oninput="syncPrint()"></textarea></div>
+          <div class="form-grid">
+            <div class="field"><label>Pindah Kerja — Perusahaan</label><input id="rPerusahaan" type="text" oninput="syncPrint()" /></div>
+            <div class="field"><label>Tipe Perusahaan</label><input id="rTipePerusahaan" type="text" oninput="syncPrint()" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Handover — Nama</label><input id="rHandoverNama" type="text" oninput="syncPrint()" /></div>
+            <div class="field"><label>Handover — Jabatan</label><input id="rHandoverJabatan" type="text" oninput="syncPrint()" /></div>
+          </div>
           <div class="btn-row">
             <button type="button" class="btn-save" onclick="downloadResignPdfDirect()">Unduh File PDF (Download)</button>
             <button type="button" class="btn-reset" onclick="syncPrint(); window.print();">Cetak / Print</button>
@@ -689,12 +697,12 @@
       </table>
       <div><strong>1. Alasan Resign</strong></div>
       <div class="p-box p-alasan"></div>
-      <div><strong>Jika Pindah Kerja</strong> — Perusahaan: ______________________ &nbsp; Tipe Perusahaan: ______________________</div>
+      <div><strong>Jika Pindah Kerja</strong> — Perusahaan: <span class="p-perusahaan">____________________</span> &nbsp; Tipe Perusahaan: <span class="p-tipe-perusahaan">____________________</span></div>
       <div style="margin-top:6px;"><strong>2. Masukan untuk Perusahaan</strong></div><div class="p-box"></div>
       <div><strong>3. Masukan untuk Atasan</strong></div><div class="p-box"></div>
       <div><strong>4. Masukan untuk Tim</strong></div><div class="p-box"></div>
       <div><strong>5. Hal Positif dari Perusahaan</strong></div><div class="p-box"></div>
-      <div><strong>Handover pekerjaan ke</strong> — Nama: ______________________ &nbsp; Jabatan: ______________________</div>
+      <div><strong>Handover pekerjaan ke</strong> — Nama: <span class="p-ho-nama">____________________</span> &nbsp; Jabatan: <span class="p-ho-jabatan">____________________</span></div>
       <table class="p-sig2">
         <tr>
           <td><div>Interviewer,</div><div class="p-sig-space"></div><div class="p-sig-u">AGUS WIDANANG RAHARJO</div><div class="p-sig-r">Leader</div></td>
@@ -804,6 +812,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const THEME_KEY = 'lmns0_theme';
+    const INACTIVE_KEY = 'lmns0_inactive_nuks';
     const APP_TZ = 'Asia/Jakarta';
     const BLN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const ROLE_RULES = {
@@ -829,6 +838,7 @@
     let currentUser = null;
     let activeProfile = null;
     let currentRole = 'kurir';
+    let allStaffList = [];
     let staffList = [];
     let records = [];
     let period = 'month';
@@ -839,6 +849,17 @@
 
     function esc(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function getLocalInactiveNuks() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(INACTIVE_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr.map(String) : []);
+      } catch (_) { return new Set(); }
+    }
+    function addLocalInactiveNik(nik) {
+      const s = getLocalInactiveNuks();
+      s.add(String(nik).trim());
+      try { localStorage.setItem(INACTIVE_KEY, JSON.stringify([...s])); } catch (_) {}
     }
     function getTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
     function applyTheme(theme) {
@@ -1125,7 +1146,7 @@
     function populateResignStaffDropdown() {
       const sel = document.getElementById('rStaffSelect');
       if (!sel) return;
-      const list = staffList.length ? staffList : (activeProfile ? [activeProfile] : []);
+      const list = allStaffList.length ? allStaffList : (staffList.length ? staffList : (activeProfile ? [activeProfile] : []));
       const prev = sel.value;
       sel.innerHTML = `<option value="">-- Pilih Satria dari Database --</option>` +
         list.map(s => `<option value="${esc(s.nik)}">${esc(s.nama)} (${esc(s.nik)})</option>`).join('');
@@ -1133,11 +1154,11 @@
     }
 
     function onResignStaffChange(nik) {
-      const s = staffList.find(x => String(x.nik) === String(nik));
+      const s = allStaffList.find(x => String(x.nik) === String(nik)) || staffList.find(x => String(x.nik) === String(nik));
       if (!s) return;
       document.getElementById('rNama').value = s.nama || '';
       document.getElementById('rNik').value = s.nik || '';
-      document.getElementById('rJabatan').value = s.jabatan || (s.role ? `SATRIA ${String(s.role).toUpperCase()}` : 'SATRIA PROJECT');
+      document.getElementById('rJabatan').value = s.jabatan || (s.role ? `SATRIA ${String(s.role).toUpperCase()}` : 'SATRIA');
       document.getElementById('rHp').value = s.no_hp || s.phone || '';
       document.getElementById('rEmail').value = s.email || '';
       if (s.tanggal_masuk || s.join_date) {
@@ -1149,7 +1170,7 @@
     async function confirmDeactivate() {
       const nik = document.getElementById('deactSelect')?.value;
       const reason = document.getElementById('deactReason')?.value || 'Resign';
-      const st = staffList.find(s => String(s.nik) === String(nik));
+      const st = staffList.find(s => String(s.nik) === String(nik)) || allStaffList.find(s => String(s.nik) === String(nik));
       const statusEl = document.getElementById('deactStatus');
       const btnPdf = document.getElementById('btnGoResignPdf');
       const btn = document.getElementById('btnDeactivate');
@@ -1172,9 +1193,11 @@
           .eq('nik', st.nik);
 
         if (error) {
+          addLocalInactiveNik(st.nik);
           statusEl.style.color = 'var(--amber)';
-          statusEl.textContent = `Catatan backend: kolom status di tabel profiles belum tersedia atau ditolak RLS (${error.message}).`;
-          notify('Belum tersimpan ke DB — cek kolom/RLS profiles');
+          statusEl.textContent = `Disimpan lokal (sembunyi dari daftar aktif). Kolom DB belum siap: ${error.message}`;
+          notify('Ditandai nonaktif lokal — jalankan SQL Supabase agar permanen');
+          await syncAll();
         } else {
           statusEl.style.color = 'var(--emerald)';
           statusEl.textContent = `${st.nama} (${st.nik}) ditandai nonaktif (${reason}).`;
@@ -1235,7 +1258,9 @@
       if (profRes.error) throw profRes.error;
       if (prodRes.error) throw prodRes.error;
 
-      staffList = (profRes.data || []).map(p => ({ ...p, nik: String(p.nik || '').trim(), zona: p.zona || 'LMNS0 Cilacap' }));
+      const localInactive = getLocalInactiveNuks();
+      allStaffList = (profRes.data || []).map(p => ({ ...p, nik: String(p.nik || '').trim(), zona: p.zona || 'LMNS0 Cilacap' }));
+      staffList = allStaffList.filter(p => String(p.status || '').toLowerCase() !== 'inactive' && !localInactive.has(p.nik));
       records = (prodRes.data || []).map(mapRow);
 
       populateZonesAndStaff();
@@ -1470,27 +1495,37 @@
       setPrintCls('p-nama', nama);
       setPrintCls('p-nama-u', nama.toUpperCase());
       setPrintCls('p-nik', document.getElementById('rNik')?.value.trim() || '-');
-      setPrintCls('p-jabatan', document.getElementById('rJabatan')?.value.trim() || 'SATRIA PROJECT');
+      setPrintCls('p-jabatan', document.getElementById('rJabatan')?.value.trim() || 'SATRIA');
       setPrintCls('p-masuk', fmtIdLong(document.getElementById('rMasuk')?.value));
       setPrintCls('p-ajukan', fmtIdLong(document.getElementById('rAjukan')?.value));
       setPrintCls('p-akhir', fmtIdLong(document.getElementById('rAkhir')?.value));
       setPrintCls('p-hp', document.getElementById('rHp')?.value.trim() || '-');
       setPrintCls('p-email', document.getElementById('rEmail')?.value.trim() || '-');
       setPrintCls('p-alasan', document.getElementById('rAlasan')?.value.trim() || 'Permintaan Sendiri');
+      setPrintCls('p-perusahaan', document.getElementById('rPerusahaan')?.value.trim() || '____________________');
+      setPrintCls('p-tipe-perusahaan', document.getElementById('rTipePerusahaan')?.value.trim() || '____________________');
+      setPrintCls('p-ho-nama', document.getElementById('rHandoverNama')?.value.trim() || '____________________');
+      setPrintCls('p-ho-jabatan', document.getElementById('rHandoverJabatan')?.value.trim() || '____________________');
     }
 
     function downloadResignPdfDirect() {
       syncPrint();
-      const nama = (document.getElementById('rNama')?.value || 'SATRIA').trim();
-      const nik = (document.getElementById('rNik')?.value || '').trim();
-      const jabatan = (document.getElementById('rJabatan')?.value || 'SATRIA PROJECT').trim();
+      const nama = (document.getElementById('rNama')?.value || '').trim() || '-';
+      const nik = (document.getElementById('rNik')?.value || '').trim() || '-';
+      const jabatan = (document.getElementById('rJabatan')?.value || '').trim() || 'SATRIA';
       const masuk = fmtIdLong(document.getElementById('rMasuk')?.value);
-      const ajukan = fmtIdLong(document.getElementById('rAjukan')?.value);
-      const akhir = fmtIdLong(document.getElementById('rAkhir')?.value);
-      const hp = (document.getElementById('rHp')?.value || '-').trim();
-      const email = (document.getElementById('rEmail')?.value || '-').trim();
-      const alasan = (document.getElementById('rAlasan')?.value || 'Permintaan Sendiri').trim();
-      const fileName = `FR_TAB_QMS_042_${nama.replace(/\s+/g, '_')}_${nik || 'LMNS0'}.pdf`;
+      const resignTgl = fmtIdLong(document.getElementById('rAjukan')?.value);
+      const lastWork = fmtIdLong(document.getElementById('rAkhir')?.value);
+      const hp = (document.getElementById('rHp')?.value || '').trim() || '-';
+      const email = (document.getElementById('rEmail')?.value || '').trim() || '-';
+      const alasan = (document.getElementById('rAlasan')?.value || '').trim() || 'Permintaan Sendiri';
+      const comp = (document.getElementById('rPerusahaan')?.value || '').trim() || '-';
+      const compType = (document.getElementById('rTipePerusahaan')?.value || '').trim() || '-';
+      const hoName = (document.getElementById('rHandoverNama')?.value || '').trim() || '-';
+      const hoRole = (document.getElementById('rHandoverJabatan')?.value || '').trim() || '-';
+
+      const safeSlug = `${nama}_${nik}`.replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const fileName = `FR_TAB_QMS_042_${safeSlug}.pdf`;
 
       const jsPDF = window.jspdf?.jsPDF;
       if (!jsPDF) {
@@ -1500,116 +1535,158 @@
       }
 
       const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-      const drawMeta = (rows, startY) => {
+      const drawMetaRows = (rows, startY) => {
         let y = startY;
-        doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-        rows.forEach(([k, v]) => {
-          doc.text(k, 16, y);
-          doc.text(': ' + v, 76, y);
-          y += 6;
+        doc.setFontSize(9.5);
+        rows.forEach(([label, val]) => {
+          doc.setFont('helvetica', 'normal');
+          doc.text(label, 14, y);
+          doc.text(`: ${val}`, 78, y);
+          y += 5.5;
         });
         return y;
       };
 
-      // Hal 1: Form Exit Interview
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-      doc.text('FORM EXIT INTERVIEW', 105, 18, { align: 'center' });
-      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA', 105, 24, { align: 'center' });
-      let y = drawMeta([
-        ['NIP', nik || '-'],
+      // HALAMAN 1: FORM EXIT INTERVIEW
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5);
+      doc.text('FORM EXIT INTERVIEW', 105, 16, { align: 'center' });
+      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA', 105, 21.5, { align: 'center' });
+      let y = drawMetaRows([
+        ['NIP', nik],
         ['Nama', nama.toUpperCase()],
         ['Jabatan', jabatan],
         ['Tanggal Masuk', masuk],
-        ['Tanggal Resign (Tidak efektif kerja)', ajukan],
-        ['Last Working Days', akhir],
+        ['Tanggal Resign (Tidak efektif kerja)', resignTgl],
+        ['Last Working Days', lastWork],
         ['No Handphone', hp],
         ['Email Pribadi', email]
-      ], 34);
-      y += 4;
-      doc.setFont('helvetica', 'bold'); doc.text('1. Alasan Resign', 16, y); y += 6;
-      doc.setFont('helvetica', 'normal');
-      const aLines = doc.splitTextToSize(alasan, 178);
-      doc.text(aLines, 16, y); y += aLines.length * 6 + 6;
-      ['2. Masukan untuk Perusahaan', '3. Masukan untuk Atasan', '4. Masukan untuk Tim', '5. Hal Positif dari Perusahaan'].forEach(lbl => {
-        doc.setFont('helvetica', 'bold'); doc.text(lbl, 16, y); y += 16;
-      });
-      doc.setFont('helvetica', 'normal');
-      doc.text('Interviewer,', 45, y + 6, { align: 'center' });
-      doc.text('Interviewee,', 155, y + 6, { align: 'center' });
-      doc.setFont('helvetica', 'bold');
-      doc.text('AGUS WIDANANG RAHARJO', 45, y + 26, { align: 'center' });
-      doc.text(nama.toUpperCase(), 155, y + 26, { align: 'center' });
+      ], 30);
 
-      // Hal 2: Form Exit Clearance
+      const drawBox = (title, content, h = 13) => {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+        doc.text(title, 14, y); y += 2;
+        doc.rect(14, y, 182, h);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+        if (content) doc.text(doc.splitTextToSize(content, 176), 16, y + 4.5);
+        y += h + 3.5;
+      };
+
+      drawBox('1. Alasan Resign', alasan, 12);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      doc.text(`Jika Pindah Kerja — Perusahaan: ${comp}   |   Tipe Perusahaan: ${compType}`, 14, y);
+      y += 6;
+      drawBox('2. Masukan untuk Perusahaan', '', 13);
+      drawBox('3. Masukan untuk Atasan', '', 13);
+      drawBox('4. Masukan untuk Tim', '', 13);
+      drawBox('5. Hal Positif dari Perusahaan', '', 13);
+      doc.text(`Handover pekerjaan ke — Nama: ${hoName}   |   Jabatan: ${hoRole}`, 14, y);
+      y += 14;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+      doc.text('Interviewer,', 52, y, { align: 'center' });
+      doc.text('Interviewee,', 158, y, { align: 'center' });
+      doc.setFont('helvetica', 'bold');
+      doc.text('AGUS WIDANANG RAHARJO', 52, y + 22, { align: 'center' });
+      doc.text(nama.toUpperCase(), 158, y + 22, { align: 'center' });
+
+      // HALAMAN 2: FORM EXIT CLEARANCE
       doc.addPage();
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-      doc.text('FORM EXIT CLEARANCE', 105, 18, { align: 'center' });
-      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA', 105, 24, { align: 'center' });
-      y = drawMeta([
-        ['NIP', nik || '-'],
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5);
+      doc.text('FORM EXIT CLEARANCE', 105, 16, { align: 'center' });
+      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA', 105, 21.5, { align: 'center' });
+      y = drawMetaRows([
+        ['NIP', nik],
         ['Nama Karyawan', nama.toUpperCase()],
         ['Jabatan', jabatan],
         ['Tanggal Masuk', masuk],
-        ['Tanggal Terakhir Kerja', akhir],
-        ['Tanggal Resign (Tidak Efektif Kerja)', ajukan],
+        ['Tanggal Terakhir Kerja', lastWork],
+        ['Tanggal Resign (Tidak Efektif Kerja)', resignTgl],
         ['No Handphone', hp],
         ['Email Pribadi', email]
-      ], 34);
-      y += 4;
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
-      doc.text('Checklist item diisi oleh PIC Penerima: centang (√) jika ada, silang (×) jika tidak ada. Serahkan ke HC sebelum pukul 16.00.', 16, y);
-      y += 8;
-      const items = [
-        'Quality Assurance: Investigasi Fraud',
-        'Finance: Cash Advance / Petty Cash',
-        'General Affairs: Kartu Parkir / Kunci Loker',
-        'Operation: Bluetooth Printer / Digital Scale / Tas Kronjo',
-        'IT Service & Project Coordinator: Laptop / Tas Laptop / Email',
-        'Human Capital: ID Card / Access Card / Kartu Asuransi / Mobil RTO'
-      ];
-      items.forEach(it => {
-        doc.rect(16, y - 4, 178, 12);
-        doc.text(it, 19, y + 3);
-        y += 12;
-      });
-      y += 10;
-      doc.text(`CILACAP, ${ajukan}`, 16, y); y += 10;
-      doc.text('Dibuat Oleh,', 35, y, { align: 'center' });
-      doc.text('Diketahui Oleh,', 105, y, { align: 'center' });
-      doc.text('Disetujui Oleh,', 170, y, { align: 'center' });
-      doc.setFont('helvetica', 'bold');
-      doc.text(nama.toUpperCase(), 35, y + 20, { align: 'center' });
-      doc.text('AGUS WIDANANG RAHARJO', 105, y + 20, { align: 'center' });
-      doc.text('YOHANES ARIO HUTOMO', 170, y + 20, { align: 'center' });
+      ], 29);
 
-      // Hal 3: Surat Pemberitahuan Penghentian Layanan
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+      doc.text('Checklist item diisi oleh PIC Penerima (V = ada, X = tidak ada). Serahkan ke HC sebelum pukul 16.00.', 14, y + 1);
+      y += 5;
+
+      const cols = [
+        { x: 14, w: 42, h: 'Divisi/Department' },
+        { x: 56, w: 42, h: 'Item' },
+        { x: 98, w: 18, h: 'Status' },
+        { x: 116, w: 28, h: 'Keterangan' },
+        { x: 144, w: 20, h: 'Tanggal' },
+        { x: 164, w: 32, h: 'PIC Penerima' }
+      ];
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8);
+      cols.forEach(c => { doc.rect(c.x, y, c.w, 6.5); doc.text(c.h, c.x + 1.5, y + 4.3); });
+      y += 6.5;
+
+      const groups = [
+        ['Quality Assurance', ['Investigasi Fraud', 'Lainnya:']],
+        ['Finance', ['Cash Advance', 'Petty Cash', 'Lainnya:']],
+        ['General Affairs', ['Kartu Parkir', 'Kunci Loker', 'Lainnya:']],
+        ['Operation', ['Bluetooth Printer', 'Digital Scale', 'Tas Kronjo', 'Lainnya:']],
+        ['IT Service & Project Coordinator', ['Laptop', 'Tas Laptop', 'Email', 'Lainnya:']],
+        ['Human Capital', ['ID Card', 'Access Card', 'Kartu Asuransi', 'Mobil RTO', 'Lainnya:']]
+      ];
+
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8);
+      groups.forEach(([divName, items]) => {
+        const rowH = 6.2;
+        const totalH = rowH * items.length;
+        doc.rect(cols[0].x, y, cols[0].w, totalH);
+        doc.text(doc.splitTextToSize(divName, cols[0].w - 3), cols[0].x + 1.5, y + 4);
+        items.forEach((item, idx) => {
+          const ry = y + idx * rowH;
+          doc.rect(cols[1].x, ry, cols[1].w, rowH);
+          doc.text(item, cols[1].x + 1.5, ry + 4.2);
+          [2, 3, 4, 5].forEach(ci => doc.rect(cols[ci].x, ry, cols[ci].w, rowH));
+        });
+        y += totalH;
+      });
+
+      y += 6;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      doc.text(`CILACAP, ${resignTgl}`, 14, y); y += 6;
+      doc.text('Dibuat Oleh,', 38, y, { align: 'center' });
+      doc.text('Diketahui Oleh,', 105, y, { align: 'center' });
+      doc.text('Disetujui Oleh,', 172, y, { align: 'center' });
+      doc.setFont('helvetica', 'bold');
+      doc.text(nama.toUpperCase(), 38, y + 18, { align: 'center' });
+      doc.text('AGUS WIDANANG RAHARJO', 105, y + 18, { align: 'center' });
+      doc.text('YOHANES ARIO HUTOMO', 172, y + 18, { align: 'center' });
+
+      // HALAMAN 3: SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN
       doc.addPage();
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
-      doc.text('SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN', 105, 18, { align: 'center' });
-      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA (ANTERAJA) • LMNS0 CILACAP', 105, 24, { align: 'center' });
-      y = drawMeta([
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5);
+      doc.text('SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN', 105, 16, { align: 'center' });
+      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA (ANTERAJA) - LMNS0 CILACAP', 105, 21.5, { align: 'center' });
+      y = drawMetaRows([
         ['Nama Mitra', nama.toUpperCase()],
-        ['Nomor Mitra', nik || '-'],
+        ['Nomor Mitra', nik],
         ['Nama Layanan', jabatan],
         ['Tanggal Mulai Layanan', masuk]
-      ], 38);
-      y += 6;
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-      const body1 = doc.splitTextToSize('Dengan surat ini diberitahukan kepada PT Tri Adi Bersama (selanjutnya disebut "Anteraja"), bahwa sesuai dengan Perjanjian Mitra Kerja, Pasal 6 ayat (2) huruf a, Mitra mengakhiri Perjanjian Mitra Kerja dengan Anteraja lebih awal dengan alasan:', 178);
-      doc.text(body1, 16, y); y += body1.length * 6 + 4;
-      doc.setFont('helvetica', 'bold'); doc.text(alasan, 16, y); y += 10;
-      y = drawMeta([
-        ['Tanggal Pengakhiran Perjanjian', ajukan],
-        ['Tanggal Layanan Terakhir', akhir]
-      ], y);
-      y += 8;
-      const body2 = doc.splitTextToSize('Dengan ini diberitahukan kepada Anteraja bahwa hubungan hukum antara Mitra dengan Anteraja berakhir terhitung dari tanggal perjanjian diakhiri. Adapun jika masih ada tanggung jawab dan segala bentuk kewajiban Mitra yang masih terhutang, akan diselesaikan paling lambat 3 (tiga) hari kerja sejak surat ini diterbitkan.', 178);
-      doc.text(body2, 16, y); y += body2.length * 6 + 18;
-      doc.text(`Cilacap, ${ajukan}`, 155, y, { align: 'center' });
+      ], 34);
+
+      y += 4;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+      const p1 = doc.splitTextToSize('Dengan surat ini diberitahukan kepada PT Tri Adi Bersama (selanjutnya disebut "Anteraja"), bahwa sesuai dengan Perjanjian Mitra Kerja, Pasal 6 ayat (2) huruf a, Mitra mengakhiri Perjanjian Mitra Kerja dengan Anteraja lebih awal dengan alasan:', 182);
+      doc.text(p1, 14, y); y += p1.length * 5 + 3;
+      doc.rect(14, y, 182, 12);
       doc.setFont('helvetica', 'bold');
-      doc.text(nama.toUpperCase(), 155, y + 24, { align: 'center' });
+      doc.text(doc.splitTextToSize(alasan, 176), 16, y + 5);
+      y += 18;
+      y = drawMetaRows([
+        ['Tanggal Pengakhiran Perjanjian', resignTgl],
+        ['Tanggal Layanan Terakhir', lastWork]
+      ], y);
+      y += 4;
+      const p2 = doc.splitTextToSize('Dengan ini diberitahukan kepada Anteraja bahwa hubungan hukum antara Mitra dengan Anteraja berakhir terhitung dari tanggal perjanjian diakhiri. Adapun jika masih ada tanggung jawab dan segala bentuk kewajiban Mitra yang masih terhutang, akan diselesaikan paling lambat 3 (tiga) hari kerja sejak surat ini diterbitkan.', 182);
+      doc.text(p2, 14, y); y += p2.length * 5 + 14;
+      doc.text(`Cilacap, ${resignTgl}`, 158, y, { align: 'center' });
+      doc.setFont('helvetica', 'bold');
+      doc.text(nama.toUpperCase(), 158, y + 22, { align: 'center' });
       doc.setFont('helvetica', 'normal');
-      doc.text('KARYAWAN', 155, y + 29, { align: 'center' });
+      doc.text('KARYAWAN', 158, y + 27, { align: 'center' });
 
       doc.save(fileName);
       notify(`PDF diunduh: ${fileName}`);
