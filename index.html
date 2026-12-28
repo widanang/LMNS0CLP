@@ -17,6 +17,7 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg: #f6f4f7;
@@ -62,7 +63,7 @@
       --emerald-soft: rgba(74, 222, 128, 0.14);
       --crimson: #fb7185;
       --crimson-soft: rgba(251, 113, 133, 0.15);
-      --crimson-border: rgba(251, 113, 133, 0.32);
+      --crimson-border: rgba(251, 113, 133, 0.38);
       --dock-bg: rgba(18, 16, 22, 0.95);
       --dock-text: #a1a1aa;
       --profile-grad: linear-gradient(135deg, rgba(157, 23, 77, 0.25) 0%, rgba(236, 72, 153, 0.14) 100%);
@@ -147,25 +148,33 @@
     .app-shell { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
     .hero {
       background: linear-gradient(155deg, var(--rose-deep) 0%, var(--rose) 62%, #f472b6 100%);
-      color: #fff; padding: calc(18px + env(safe-area-inset-top)) 18px 36px;
+      color: #fff; padding: calc(18px + env(safe-area-inset-top)) 16px 34px;
       border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
     }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .hero-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .hero-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
-    .hero-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
-    .hero-actions { display: flex; gap: 6px; align-items: center; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .hero-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .hero-text { min-width: 0; flex: 1; }
+    .hero-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-sub { font-size: 11.5px; opacity: 0.92; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 
     .icon-btn {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 5px;
       background: rgba(255,255,255,0.18); color: #fff;
       border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
-      padding: 7px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .icon-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .icon-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
     .icon-btn.is-syncing { opacity: 0.85; cursor: wait; }
     .icon-btn.is-syncing svg { animation: spinSync 0.8s linear infinite; }
     @keyframes spinSync { to { transform: rotate(360deg); } }
+
+    @media (max-width: 480px) {
+      .hero { padding: calc(14px + env(safe-area-inset-top)) 12px 30px; }
+      .hero-title { font-size: 15px; }
+      .hero-sub { font-size: 10.5px; }
+      .icon-btn { padding: 5px 8px; font-size: 10.5px; }
+    }
 
     .wrap { max-width: 900px; margin: -20px auto 0; padding: 0 14px; }
 
@@ -225,16 +234,21 @@
     .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     @media (max-width: 520px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
 
-    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-save {
       flex: 1; border: none; border-radius: 14px; padding: 11px 14px;
-      background: linear-gradient(135deg, var(--rose-deep), var(--rose)); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(135deg, var(--rose-deep), var(--rose)); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; min-width: 140px;
     }
     .btn-save:disabled { opacity: 0.7; cursor: wait; }
     .btn-reset {
       border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px;
       background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
+    .btn-danger {
+      width: 100%; border: 1.5px solid var(--crimson); border-radius: 14px; padding: 11px 14px;
+      background: var(--crimson-soft); color: var(--crimson); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-danger:disabled { opacity: 0.7; cursor: wait; }
 
     .row-item {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -297,7 +311,7 @@
     }
     .dock button.active { background: var(--rose); color: #fff; }
 
-    /* ================= PRINT PAKET RESIGN (3 LEMBAR) ================= */
+    /* ================= PRINT PAKET RESIGN (3 LEMBAR: FR_TAB_QMS_042) ================= */
     .print-pack { display: none; }
     .p-sheet {
       width: 210mm; min-height: 297mm; padding: 14mm 15mm;
@@ -309,7 +323,7 @@
     .p-sub { text-align: center; font-weight: 700; font-size: 11px; margin: 2px 0 10px; }
     .p-meta { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
     .p-meta td { padding: 2px 3px; vertical-align: top; }
-    .p-meta .l { width: 215px; }
+    .p-meta .l { width: 225px; }
     .p-meta .c { width: 12px; text-align: center; }
     .p-box { border: 1px solid #1f232d; padding: 6px 8px; min-height: 30px; margin-bottom: 7px; }
     .p-inst { margin: 4px 0 8px 16px; padding: 0; font-size: 9.8px; }
@@ -374,7 +388,7 @@
       <div class="hero-top">
         <div class="hero-left">
           <button type="button" id="btnHeaderBack" class="icon-btn hidden" onclick="handleHeaderBack()">&larr; Kembali</button>
-          <div>
+          <div class="hero-text">
             <div class="hero-title" id="viewTitle">Ringkasan LMNS0</div>
             <div class="hero-sub" id="roleSub">Memuat akses...</div>
           </div>
@@ -393,7 +407,7 @@
     </header>
 
     <main class="wrap">
-      <!-- TAB 1: RINGKASAN (EXECUTIVE SNAPSHOT) -->
+      <!-- TAB 1: RINGKASAN -->
       <section id="v-ringkasan">
         <div class="card">
           <div class="card-head">
@@ -437,7 +451,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: PRODUKTIVITAS (SUB-VIEW) -->
+      <!-- TAB 2: PRODUKTIVITAS -->
       <section id="v-produktivitas" class="hidden">
         <div id="prodRoot">
           <div class="card">
@@ -532,7 +546,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: PROFIL & AKSES (SUB-VIEW) -->
+      <!-- TAB 3: PROFIL & AKSES -->
       <section id="v-profil" class="hidden">
         <div id="profRoot">
           <div class="profile-card">
@@ -560,7 +574,7 @@
           </div>
 
           <div class="card">
-            <button type="button" class="btn-reset" style="width:100%;color:var(--crimson);border-color:var(--crimson-border);background:var(--crimson-soft);" onclick="logout()">Keluar dari Portal</button>
+            <button type="button" class="btn-danger" onclick="logout()">Keluar dari Portal</button>
           </div>
         </div>
 
@@ -607,9 +621,11 @@
 
         <div id="sub-deactivate" class="card hidden">
           <h3 class="card-title" style="margin-bottom:10px;">Nonaktifkan Satria</h3>
-          <div class="field"><label>Pilih Satria</label><select id="deactSelect"></select></div>
-          <div class="field"><label>Alasan</label><select id="deactReason"><option>Resign</option><option>Mutasi</option><option>Habis Kontrak</option></select></div>
-          <button type="button" class="btn-reset" style="width:100%;color:var(--crimson);border-color:var(--crimson-border);background:var(--crimson-soft);" onclick="notify('Soft deactivate siap dihubungkan ke Supabase')">Konfirmasi Nonaktif</button>
+          <div class="field"><label for="deactSelect">Pilih Satria</label><select id="deactSelect"></select></div>
+          <div class="field"><label for="deactReason">Alasan</label><select id="deactReason"><option value="Resign">Resign</option><option value="Mutasi">Mutasi</option><option value="Habis Kontrak">Habis Kontrak</option></select></div>
+          <button type="button" class="btn-danger" id="btnDeactivate" onclick="confirmDeactivate()">Konfirmasi Nonaktif</button>
+          <div id="deactStatus" class="row-sub" style="margin-top:10px;"></div>
+          <button type="button" id="btnGoResignPdf" class="btn-reset hidden" style="width:100%;margin-top:8px;" onclick="openResignFromDeactivate()">Buat Surat Pengunduran Diri (PDF) &rarr;</button>
         </div>
 
         <div id="sub-resign-pdf" class="card hidden">
@@ -617,21 +633,32 @@
             <h3 class="card-title">Surat Pengunduran Diri (3 Lembar)</h3>
             <span class="pill warn">FR_TAB_QMS_042</span>
           </div>
+          <div class="field">
+            <label for="rStaffSelect">Pilih Satria dari Database</label>
+            <select id="rStaffSelect" onchange="onResignStaffChange(this.value)"></select>
+          </div>
           <div class="form-grid">
             <div class="field"><label>Nama Satria</label><input id="rNama" type="text" oninput="syncPrint()" /></div>
-            <div class="field"><label>NIK / Nomor Mitra</label><input id="rNik" type="text" oninput="syncPrint()" /></div>
+            <div class="field"><label>NIP / Nomor Mitra</label><input id="rNik" type="text" oninput="syncPrint()" /></div>
+          </div>
+          <div class="field">
+            <label>Jabatan / Layanan</label>
+            <input id="rJabatan" type="text" value="SATRIA PROJECT" oninput="syncPrint()" />
           </div>
           <div class="form-grid-3">
             <div class="field"><label>Tanggal Masuk</label><input id="rMasuk" type="date" oninput="syncPrint()" /></div>
-            <div class="field"><label>Tanggal Pengajuan</label><input id="rAjukan" type="date" oninput="syncPrint()" /></div>
-            <div class="field"><label>Hari Terakhir</label><input id="rAkhir" type="date" oninput="syncPrint()" /></div>
+            <div class="field"><label>Tanggal Resign (Tidak efektif kerja)</label><input id="rAjukan" type="date" oninput="syncPrint()" /></div>
+            <div class="field"><label>Last Working Days</label><input id="rAkhir" type="date" oninput="syncPrint()" /></div>
           </div>
           <div class="form-grid">
-            <div class="field"><label>No. HP</label><input id="rHp" type="text" oninput="syncPrint()" /></div>
-            <div class="field"><label>Email</label><input id="rEmail" type="email" oninput="syncPrint()" /></div>
+            <div class="field"><label>No. Handphone</label><input id="rHp" type="text" oninput="syncPrint()" /></div>
+            <div class="field"><label>Email Pribadi</label><input id="rEmail" type="email" oninput="syncPrint()" /></div>
           </div>
-          <div class="field"><label>Alasan Mengundurkan Diri</label><textarea id="rAlasan" oninput="syncPrint()"></textarea></div>
-          <button type="button" class="btn-save" style="width:100%;" onclick="syncPrint(); window.print();">Cetak / Simpan 1 PDF (3 Lembar)</button>
+          <div class="field"><label>Alasan Resign</label><textarea id="rAlasan" placeholder="Permintaan Sendiri" oninput="syncPrint()"></textarea></div>
+          <div class="btn-row">
+            <button type="button" class="btn-save" onclick="downloadResignPdfDirect()">Unduh File PDF (Download)</button>
+            <button type="button" class="btn-reset" onclick="syncPrint(); window.print();">Cetak / Print</button>
+          </div>
         </div>
       </section>
     </main>
@@ -644,45 +671,19 @@
     </nav>
   </section>
 
-  <!-- ================= PAKET CETAK 3 LEMBAR (TANPA BPJS) ================= -->
+  <!-- ================= PAKET CETAK 3 LEMBAR (FR_TAB_QMS_042) ================= -->
   <div class="print-pack">
-    <section class="p-sheet">
-      <div class="p-hdr">SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN</div>
-      <div class="p-sub">PT TRI ADI BERSAMA (ANTERAJA) &bull; LMNS0 CILACAP</div>
-      <p>Saya yang bertanda tangan di bawah ini:</p>
-      <table class="p-meta">
-        <tr><td class="l">Nama Mitra</td><td class="c">:</td><td class="p-nama-u"></td></tr>
-        <tr><td class="l">Nomor Mitra</td><td class="c">:</td><td class="p-nik"></td></tr>
-        <tr><td class="l">Nama Layanan</td><td class="c">:</td><td>Mitra SATRIA</td></tr>
-        <tr><td class="l">Tanggal Mulai Layanan</td><td class="c">:</td><td class="p-masuk"></td></tr>
-        <tr><td class="l">No Handphone</td><td class="c">:</td><td class="p-hp"></td></tr>
-        <tr><td class="l">Email Pribadi</td><td class="c">:</td><td class="p-email"></td></tr>
-      </table>
-      <p>Dengan surat ini diberitahukan kepada PT Tri Adi Bersama (selanjutnya disebut “Anteraja”), bahwa sesuai dengan Perjanjian Mitra Kerja, Pasal 6 ayat (2) huruf a, Mitra mengakhiri Perjanjian Mitra Kerja dengan Anteraja lebih awal dan tidak mampu melakukan Layanan karena pertimbangan Mitra dengan penjelasan di bawah ini:</p>
-      <div class="p-box p-alasan"></div>
-      <table class="p-meta">
-        <tr><td class="l">Tanggal Pengajuan</td><td class="c">:</td><td class="p-ajukan"></td></tr>
-        <tr><td class="l">Tanggal Layanan Terakhir</td><td class="c">:</td><td class="p-akhir"></td></tr>
-      </table>
-      <p>Dengan ini diberitahukan kepada Anteraja bahwa hubungan hukum antara Mitra dengan Anteraja berakhir terhitung dari tanggal perjanjian diakhiri. Adapun jika masih ada tanggung jawab dan segala bentuk kewajiban Mitra yang masih terhutang, akan diselesaikan paling lambat 3 (tiga) hari kerja sejak surat ini diterbitkan.</p>
-      <div class="p-sig-right">
-        <div>Cilacap, <span class="p-ajukan"></span></div>
-        <div class="p-sig-space"></div>
-        <div class="p-sig-u p-nama"></div>
-        <div class="p-sig-r">MITRA / KARYAWAN</div>
-      </div>
-    </section>
-
+    <!-- HALAMAN 1: FORM EXIT INTERVIEW -->
     <section class="p-sheet">
       <div class="p-hdr">FORM EXIT INTERVIEW</div>
       <div class="p-sub">PT TRI ADI BERSAMA</div>
       <table class="p-meta">
         <tr><td class="l">NIP</td><td class="c">:</td><td class="p-nik"></td></tr>
-        <tr><td class="l">Nama</td><td class="c">:</td><td class="p-nama"></td></tr>
-        <tr><td class="l">Jabatan</td><td class="c">:</td><td>SATRIA</td></tr>
+        <tr><td class="l">Nama</td><td class="c">:</td><td class="p-nama-u"></td></tr>
+        <tr><td class="l">Jabatan</td><td class="c">:</td><td class="p-jabatan"></td></tr>
         <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td class="p-masuk"></td></tr>
-        <tr><td class="l">Tanggal Pengajuan</td><td class="c">:</td><td class="p-ajukan"></td></tr>
-        <tr><td class="l">Last Working Days / Hari Terakhir</td><td class="c">:</td><td class="p-akhir"></td></tr>
+        <tr><td class="l">Tanggal Resign (Tidak efektif kerja)</td><td class="c">:</td><td class="p-ajukan"></td></tr>
+        <tr><td class="l">Last Working Days</td><td class="c">:</td><td class="p-akhir"></td></tr>
         <tr><td class="l">No Handphone</td><td class="c">:</td><td class="p-hp"></td></tr>
         <tr><td class="l">Email Pribadi</td><td class="c">:</td><td class="p-email"></td></tr>
       </table>
@@ -702,17 +703,19 @@
       </table>
     </section>
 
+    <!-- HALAMAN 2: FORM EXIT CLEARANCE -->
     <section class="p-sheet">
       <div class="p-hdr">FORM EXIT CLEARANCE</div>
       <div class="p-sub">PT TRI ADI BERSAMA</div>
       <table class="p-meta">
         <tr><td class="l">NIP</td><td class="c">:</td><td class="p-nik"></td></tr>
-        <tr><td class="l">Nama Karyawan</td><td class="c">:</td><td class="p-nama"></td></tr>
-        <tr><td class="l">Jabatan</td><td class="c">:</td><td>Mitra SATRIA</td></tr>
+        <tr><td class="l">Nama Karyawan</td><td class="c">:</td><td class="p-nama-u"></td></tr>
+        <tr><td class="l">Jabatan</td><td class="c">:</td><td class="p-jabatan"></td></tr>
         <tr><td class="l">Tanggal Masuk</td><td class="c">:</td><td class="p-masuk"></td></tr>
-        <tr><td class="l">Tanggal Pengajuan</td><td class="c">:</td><td class="p-ajukan"></td></tr>
         <tr><td class="l">Tanggal Terakhir Kerja</td><td class="c">:</td><td class="p-akhir"></td></tr>
-        <tr><td class="l">No HP / Email</td><td class="c">:</td><td><span class="p-hp"></span> / <span class="p-email"></span></td></tr>
+        <tr><td class="l">Tanggal Resign (Tidak Efektif Kerja)</td><td class="c">:</td><td class="p-ajukan"></td></tr>
+        <tr><td class="l">No Handphone</td><td class="c">:</td><td class="p-hp"></td></tr>
+        <tr><td class="l">Email Pribadi</td><td class="c">:</td><td class="p-email"></td></tr>
       </table>
       <ol class="p-inst">
         <li>Silahkan menemui PIC Penerima sesuai urutan pada tabel (HC terakhir).</li>
@@ -752,11 +755,39 @@
       <div>CILACAP, <span class="p-ajukan"></span></div>
       <table class="p-sig3">
         <tr>
-          <td><div>Dibuat Oleh,</div><div class="p-sig-space"></div><div class="p-sig-u p-nama"></div><div class="p-sig-r">Satria yang Mengundurkan Diri</div></td>
+          <td><div>Dibuat Oleh,</div><div class="p-sig-space"></div><div class="p-sig-u p-nama-u"></div><div class="p-sig-r">Satria yang Mengundurkan Diri</div></td>
           <td><div>Diketahui Oleh,</div><div class="p-sig-space"></div><div class="p-sig-u">AGUS WIDANANG RAHARJO</div><div class="p-sig-r">Leader</div></td>
-          <td><div>Disetujui Oleh,</div><div class="p-sig-space"></div><div class="p-sig-u">YOHANES ARIO HUTOMO</div><div class="p-sig-r">HC</div></td>
+          <td><div>Disetujui Oleh,</div><div class="p-sig-space"></div><div class="p-sig-u">YOHANES ARIO HUTOMO</div><div class="p-sig-r">Human Capital</div></td>
         </tr>
       </table>
+    </section>
+
+    <!-- HALAMAN 3: SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN -->
+    <section class="p-sheet">
+      <div class="p-hdr">SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN</div>
+      <div class="p-sub">PT TRI ADI BERSAMA (ANTERAJA) &bull; LMNS0 CILACAP</div>
+      <p>Saya yang bertanda tangan di bawah ini:</p>
+      <table class="p-meta">
+        <tr><td class="l">Nama Mitra</td><td class="c">:</td><td class="p-nama-u"></td></tr>
+        <tr><td class="l">Nomor Mitra</td><td class="c">:</td><td class="p-nik"></td></tr>
+        <tr><td class="l">Nama Layanan</td><td class="c">:</td><td class="p-jabatan"></td></tr>
+        <tr><td class="l">Tanggal Mulai Layanan</td><td class="c">:</td><td class="p-masuk"></td></tr>
+      </table>
+      <p>untuk selanjutnya disebut “Mitra”.</p>
+      <p>Dengan surat ini diberitahukan kepada PT Tri Adi Bersama (selanjutnya disebut “Anteraja”), bahwa sesuai dengan Perjanjian Mitra Kerja, Pasal 6 ayat (2) huruf a, Mitra mengakhiri Perjanjian Mitra Kerja dengan Anteraja lebih awal dan tidak mampu melakukan Layanan karena pertimbangan Mitra dengan penjelasan di bawah ini:</p>
+      <div class="p-box p-alasan"></div>
+      <table class="p-meta">
+        <tr><td class="l">Tanggal Pengakhiran Perjanjian</td><td class="c">:</td><td class="p-ajukan"></td></tr>
+        <tr><td class="l">Tanggal Layanan Terakhir</td><td class="c">:</td><td class="p-akhir"></td></tr>
+      </table>
+      <p>Dengan ini diberitahukan kepada Anteraja bahwa hubungan hukum antara Mitra dengan Anteraja berakhir terhitung dari tanggal perjanjian diakhiri. Adapun jika masih ada tanggung jawab dan segala bentuk kewajiban Mitra yang masih terhutang, akan diselesaikan paling lambat 3 (tiga) hari kerja sejak surat ini diterbitkan.</p>
+      <p>Demikian Pemberitahuan Pengakhiran Perjanjian Mitra Kerja ini kami sampaikan kepada Anteraja.</p>
+      <div class="p-sig-right">
+        <div>Cilacap, <span class="p-ajukan"></span></div>
+        <div class="p-sig-space"></div>
+        <div class="p-sig-u p-nama-u"></div>
+        <div class="p-sig-r">KARYAWAN</div>
+      </div>
     </section>
   </div>
 
@@ -804,6 +835,7 @@
     let activeTab = 'ringkasan';
     let activeSub = null;
     let isEnteringApp = false;
+    let lastDeactNik = '';
 
     function esc(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -825,9 +857,6 @@
     function parseIsoDateUtc(ymd) {
       const [y, m, d] = String(ymd).split('-').map(Number);
       return Date.UTC(y, (m || 1) - 1, d || 1);
-    }
-    function toIsoFromDate(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
     function fmtIdLong(iso) {
       if (!iso) return '-';
@@ -975,6 +1004,8 @@
         const today = todayStr();
         document.getElementById('tglInput').value = today;
         document.getElementById('monthPicker').value = today.slice(0, 7);
+        document.getElementById('rAjukan').value = today;
+        document.getElementById('rAkhir').value = shiftIso(today, -1);
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('appView').classList.remove('hidden');
         applyRole();
@@ -1025,6 +1056,7 @@
       activeSub = id;
       document.getElementById('btnHeaderBack').classList.remove('hidden');
       document.getElementById('viewTitle').textContent = title;
+      if (id === 'sub-resign-pdf') { populateResignStaffDropdown(); syncPrint(); }
     }
     function handleHeaderBack() {
       if (activeSub) goTab(activeTab);
@@ -1086,6 +1118,80 @@
       const dSel = document.getElementById('deactSelect');
       if (dSel) {
         dSel.innerHTML = staffList.map(s => `<option value="${esc(s.nik)}">${esc(s.nama)} (${esc(s.nik)})</option>`).join('');
+      }
+      populateResignStaffDropdown();
+    }
+
+    function populateResignStaffDropdown() {
+      const sel = document.getElementById('rStaffSelect');
+      if (!sel) return;
+      const list = staffList.length ? staffList : (activeProfile ? [activeProfile] : []);
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">-- Pilih Satria dari Database --</option>` +
+        list.map(s => `<option value="${esc(s.nik)}">${esc(s.nama)} (${esc(s.nik)})</option>`).join('');
+      if (prev && list.some(s => String(s.nik) === String(prev))) sel.value = prev;
+    }
+
+    function onResignStaffChange(nik) {
+      const s = staffList.find(x => String(x.nik) === String(nik));
+      if (!s) return;
+      document.getElementById('rNama').value = s.nama || '';
+      document.getElementById('rNik').value = s.nik || '';
+      document.getElementById('rJabatan').value = s.jabatan || (s.role ? `SATRIA ${String(s.role).toUpperCase()}` : 'SATRIA PROJECT');
+      document.getElementById('rHp').value = s.no_hp || s.phone || '';
+      document.getElementById('rEmail').value = s.email || '';
+      if (s.tanggal_masuk || s.join_date) {
+        document.getElementById('rMasuk').value = String(s.tanggal_masuk || s.join_date).slice(0, 10);
+      }
+      syncPrint();
+    }
+
+    async function confirmDeactivate() {
+      const nik = document.getElementById('deactSelect')?.value;
+      const reason = document.getElementById('deactReason')?.value || 'Resign';
+      const st = staffList.find(s => String(s.nik) === String(nik));
+      const statusEl = document.getElementById('deactStatus');
+      const btnPdf = document.getElementById('btnGoResignPdf');
+      const btn = document.getElementById('btnDeactivate');
+      if (!nik || !st) { notify('Pilih Satria terlebih dahulu'); return; }
+
+      if (!confirm(`Yakin ingin menonaktifkan ${st.nama} (${st.nik}) dengan alasan: ${reason}?`)) return;
+
+      lastDeactNik = st.nik;
+      btn.disabled = true; btn.textContent = 'Memproses...';
+      statusEl.textContent = '';
+      btnPdf.classList.add('hidden');
+      try {
+        const { error } = await sb
+          .from('profiles')
+          .update({
+            status: 'inactive',
+            deactivated_reason: reason,
+            deactivated_at: new Date().toISOString()
+          })
+          .eq('nik', st.nik);
+
+        if (error) {
+          statusEl.style.color = 'var(--amber)';
+          statusEl.textContent = `Catatan backend: kolom status di tabel profiles belum tersedia atau ditolak RLS (${error.message}).`;
+          notify('Belum tersimpan ke DB — cek kolom/RLS profiles');
+        } else {
+          statusEl.style.color = 'var(--emerald)';
+          statusEl.textContent = `${st.nama} (${st.nik}) ditandai nonaktif (${reason}).`;
+          notify('Satria dinonaktifkan');
+          await syncAll();
+        }
+        if (reason === 'Resign') btnPdf.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Konfirmasi Nonaktif';
+      }
+    }
+
+    function openResignFromDeactivate() {
+      openProfSub('sub-resign-pdf', 'Surat Pengunduran Diri');
+      if (lastDeactNik) {
+        const sel = document.getElementById('rStaffSelect');
+        if (sel) { sel.value = lastDeactNik; onResignStaffChange(lastDeactNik); }
       }
     }
 
@@ -1260,7 +1366,6 @@
       const scoped = baseStaff.filter(s => (rule.isTeam || s.nik === String(activeProfile.nik).trim()) && (zone === 'ALL' || s.zona === zone));
       const scopedRecs = records.filter(r => scoped.some(s => s.nik === r.nik));
 
-      // Ringkasan Bulanan (awal s/d akhir bulan)
       const monthSum = summarizeRange(scopedRecs, mStart, mEnd);
       document.getElementById('monthRangeText').textContent = `Awal s/d akhir bulan: ${mStart} s/d ${mEnd}`;
       document.getElementById('kCod').textContent = monthSum.cod;
@@ -1268,7 +1373,6 @@
       document.getElementById('kPu').textContent = monthSum.pu;
       document.getElementById('kPend').textContent = monthSum.pend;
 
-      // Ringkasan Harian
       const daySum = summarizeRange(scopedRecs, tgl, tgl);
       document.getElementById('kpiDayBadge').textContent = tgl;
       document.getElementById('dCod').textContent = daySum.cod;
@@ -1276,7 +1380,6 @@
       document.getElementById('dPu').textContent = daySum.pu;
       document.getElementById('dPend').textContent = daySum.pend;
 
-      // Belum Lapor Hari Ini
       const dayRecs = scopedRecs.filter(r => r.tanggal === tgl);
       const doneSet = new Set(dayRecs.map(r => r.nik));
       const missing = scoped.filter(s => !doneSet.has(s.nik));
@@ -1301,7 +1404,6 @@
           : `<div class="row-item" onclick="openInputForNik('${esc(activeProfile.nik)}')"><div><div class="row-main">Anda belum mengisi laporan hari ini</div><div class="row-sub">${esc(tgl)}</div></div><span class="chip-btn active">Isi Sekarang</span></div>`;
       }
 
-      // Produktivitas Breakdown & Riwayat
       const periodRecs = scopedRecs.filter(r => inPeriod(r.tanggal, tgl));
       const bList = document.getElementById('breakdownList');
       if (rule.isTeam) {
@@ -1341,7 +1443,6 @@
           </div>`).join('') : '<div class="row-sub">Belum ada data pada periode ini.</div>';
       }
 
-      // Edit List
       document.getElementById('recCount').textContent = `${dayRecs.length} data`;
       document.getElementById('recordsList').innerHTML = dayRecs.length
         ? dayRecs.map(r => {
@@ -1369,12 +1470,149 @@
       setPrintCls('p-nama', nama);
       setPrintCls('p-nama-u', nama.toUpperCase());
       setPrintCls('p-nik', document.getElementById('rNik')?.value.trim() || '-');
+      setPrintCls('p-jabatan', document.getElementById('rJabatan')?.value.trim() || 'SATRIA PROJECT');
       setPrintCls('p-masuk', fmtIdLong(document.getElementById('rMasuk')?.value));
       setPrintCls('p-ajukan', fmtIdLong(document.getElementById('rAjukan')?.value));
       setPrintCls('p-akhir', fmtIdLong(document.getElementById('rAkhir')?.value));
       setPrintCls('p-hp', document.getElementById('rHp')?.value.trim() || '-');
       setPrintCls('p-email', document.getElementById('rEmail')?.value.trim() || '-');
-      setPrintCls('p-alasan', document.getElementById('rAlasan')?.value.trim() || '-');
+      setPrintCls('p-alasan', document.getElementById('rAlasan')?.value.trim() || 'Permintaan Sendiri');
+    }
+
+    function downloadResignPdfDirect() {
+      syncPrint();
+      const nama = (document.getElementById('rNama')?.value || 'SATRIA').trim();
+      const nik = (document.getElementById('rNik')?.value || '').trim();
+      const jabatan = (document.getElementById('rJabatan')?.value || 'SATRIA PROJECT').trim();
+      const masuk = fmtIdLong(document.getElementById('rMasuk')?.value);
+      const ajukan = fmtIdLong(document.getElementById('rAjukan')?.value);
+      const akhir = fmtIdLong(document.getElementById('rAkhir')?.value);
+      const hp = (document.getElementById('rHp')?.value || '-').trim();
+      const email = (document.getElementById('rEmail')?.value || '-').trim();
+      const alasan = (document.getElementById('rAlasan')?.value || 'Permintaan Sendiri').trim();
+      const fileName = `FR_TAB_QMS_042_${nama.replace(/\s+/g, '_')}_${nik || 'LMNS0'}.pdf`;
+
+      const jsPDF = window.jspdf?.jsPDF;
+      if (!jsPDF) {
+        notify('Membuka dialog cetak — pilih Simpan sebagai PDF');
+        window.print();
+        return;
+      }
+
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const drawMeta = (rows, startY) => {
+        let y = startY;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+        rows.forEach(([k, v]) => {
+          doc.text(k, 16, y);
+          doc.text(': ' + v, 76, y);
+          y += 6;
+        });
+        return y;
+      };
+
+      // Hal 1: Form Exit Interview
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+      doc.text('FORM EXIT INTERVIEW', 105, 18, { align: 'center' });
+      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA', 105, 24, { align: 'center' });
+      let y = drawMeta([
+        ['NIP', nik || '-'],
+        ['Nama', nama.toUpperCase()],
+        ['Jabatan', jabatan],
+        ['Tanggal Masuk', masuk],
+        ['Tanggal Resign (Tidak efektif kerja)', ajukan],
+        ['Last Working Days', akhir],
+        ['No Handphone', hp],
+        ['Email Pribadi', email]
+      ], 34);
+      y += 4;
+      doc.setFont('helvetica', 'bold'); doc.text('1. Alasan Resign', 16, y); y += 6;
+      doc.setFont('helvetica', 'normal');
+      const aLines = doc.splitTextToSize(alasan, 178);
+      doc.text(aLines, 16, y); y += aLines.length * 6 + 6;
+      ['2. Masukan untuk Perusahaan', '3. Masukan untuk Atasan', '4. Masukan untuk Tim', '5. Hal Positif dari Perusahaan'].forEach(lbl => {
+        doc.setFont('helvetica', 'bold'); doc.text(lbl, 16, y); y += 16;
+      });
+      doc.setFont('helvetica', 'normal');
+      doc.text('Interviewer,', 45, y + 6, { align: 'center' });
+      doc.text('Interviewee,', 155, y + 6, { align: 'center' });
+      doc.setFont('helvetica', 'bold');
+      doc.text('AGUS WIDANANG RAHARJO', 45, y + 26, { align: 'center' });
+      doc.text(nama.toUpperCase(), 155, y + 26, { align: 'center' });
+
+      // Hal 2: Form Exit Clearance
+      doc.addPage();
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+      doc.text('FORM EXIT CLEARANCE', 105, 18, { align: 'center' });
+      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA', 105, 24, { align: 'center' });
+      y = drawMeta([
+        ['NIP', nik || '-'],
+        ['Nama Karyawan', nama.toUpperCase()],
+        ['Jabatan', jabatan],
+        ['Tanggal Masuk', masuk],
+        ['Tanggal Terakhir Kerja', akhir],
+        ['Tanggal Resign (Tidak Efektif Kerja)', ajukan],
+        ['No Handphone', hp],
+        ['Email Pribadi', email]
+      ], 34);
+      y += 4;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+      doc.text('Checklist item diisi oleh PIC Penerima: centang (√) jika ada, silang (×) jika tidak ada. Serahkan ke HC sebelum pukul 16.00.', 16, y);
+      y += 8;
+      const items = [
+        'Quality Assurance: Investigasi Fraud',
+        'Finance: Cash Advance / Petty Cash',
+        'General Affairs: Kartu Parkir / Kunci Loker',
+        'Operation: Bluetooth Printer / Digital Scale / Tas Kronjo',
+        'IT Service & Project Coordinator: Laptop / Tas Laptop / Email',
+        'Human Capital: ID Card / Access Card / Kartu Asuransi / Mobil RTO'
+      ];
+      items.forEach(it => {
+        doc.rect(16, y - 4, 178, 12);
+        doc.text(it, 19, y + 3);
+        y += 12;
+      });
+      y += 10;
+      doc.text(`CILACAP, ${ajukan}`, 16, y); y += 10;
+      doc.text('Dibuat Oleh,', 35, y, { align: 'center' });
+      doc.text('Diketahui Oleh,', 105, y, { align: 'center' });
+      doc.text('Disetujui Oleh,', 170, y, { align: 'center' });
+      doc.setFont('helvetica', 'bold');
+      doc.text(nama.toUpperCase(), 35, y + 20, { align: 'center' });
+      doc.text('AGUS WIDANANG RAHARJO', 105, y + 20, { align: 'center' });
+      doc.text('YOHANES ARIO HUTOMO', 170, y + 20, { align: 'center' });
+
+      // Hal 3: Surat Pemberitahuan Penghentian Layanan
+      doc.addPage();
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
+      doc.text('SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN', 105, 18, { align: 'center' });
+      doc.setFontSize(10); doc.text('PT TRI ADI BERSAMA (ANTERAJA) • LMNS0 CILACAP', 105, 24, { align: 'center' });
+      y = drawMeta([
+        ['Nama Mitra', nama.toUpperCase()],
+        ['Nomor Mitra', nik || '-'],
+        ['Nama Layanan', jabatan],
+        ['Tanggal Mulai Layanan', masuk]
+      ], 38);
+      y += 6;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+      const body1 = doc.splitTextToSize('Dengan surat ini diberitahukan kepada PT Tri Adi Bersama (selanjutnya disebut "Anteraja"), bahwa sesuai dengan Perjanjian Mitra Kerja, Pasal 6 ayat (2) huruf a, Mitra mengakhiri Perjanjian Mitra Kerja dengan Anteraja lebih awal dengan alasan:', 178);
+      doc.text(body1, 16, y); y += body1.length * 6 + 4;
+      doc.setFont('helvetica', 'bold'); doc.text(alasan, 16, y); y += 10;
+      y = drawMeta([
+        ['Tanggal Pengakhiran Perjanjian', ajukan],
+        ['Tanggal Layanan Terakhir', akhir]
+      ], y);
+      y += 8;
+      const body2 = doc.splitTextToSize('Dengan ini diberitahukan kepada Anteraja bahwa hubungan hukum antara Mitra dengan Anteraja berakhir terhitung dari tanggal perjanjian diakhiri. Adapun jika masih ada tanggung jawab dan segala bentuk kewajiban Mitra yang masih terhutang, akan diselesaikan paling lambat 3 (tiga) hari kerja sejak surat ini diterbitkan.', 178);
+      doc.text(body2, 16, y); y += body2.length * 6 + 18;
+      doc.text(`Cilacap, ${ajukan}`, 155, y, { align: 'center' });
+      doc.setFont('helvetica', 'bold');
+      doc.text(nama.toUpperCase(), 155, y + 24, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.text('KARYAWAN', 155, y + 29, { align: 'center' });
+
+      doc.save(fileName);
+      notify(`PDF diunduh: ${fileName}`);
     }
 
     async function runSync(btn) {
@@ -1388,7 +1626,7 @@
     function notify(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.classList.remove('hidden');
-      clearTimeout(notify._t); notify._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      clearTimeout(notify._t); notify._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     applyTheme(getTheme());
