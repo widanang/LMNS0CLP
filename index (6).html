@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LMNS0 Cilacap — Portal Operasional</title>
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('lmns0_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f4f7;
+      --paper: #ffffff;
+      --ink: #18181b;
+      --muted: #6b7280;
+      --line: #e6dfe8;
+      --surface: #faf9fb;
+      --seg-bg: #f3f1f5;
+      --rose: #db2777;
+      --rose-deep: #9d174d;
+      --rose-soft: #fdf2f8;
+      --rose-border: #fbcfe8;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --emerald: #15803d;
+      --emerald-soft: #f0fdf4;
+      --crimson: #be123c;
+      --crimson-soft: #fff1f2;
+      --crimson-border: #fecdd3;
+      --dock-bg: rgba(24, 24, 27, 0.94);
+      --dock-text: #d4d4d8;
+      --profile-grad: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 100%);
+    }
+    html[data-theme="dark"] {
+      --bg: #0f0d12;
+      --paper: #19161e;
+      --ink: #f4f4f5;
+      --muted: #a1a1aa;
+      --line: #2d2836;
+      --surface: #221e28;
+      --seg-bg: #25202d;
+      --rose: #ec4899;
+      --rose-deep: #9d174d;
+      --rose-soft: rgba(236, 72, 153, 0.16);
+      --rose-border: rgba(236, 72, 153, 0.35);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.3);
+      --emerald: #4ade80;
+      --emerald-soft: rgba(74, 222, 128, 0.14);
+      --crimson: #fb7185;
+      --crimson-soft: rgba(251, 113, 133, 0.15);
+      --crimson-border: rgba(251, 113, 133, 0.38);
+      --dock-bg: rgba(18, 16, 22, 0.95);
+      --dock-text: #a1a1aa;
+      --profile-grad: linear-gradient(135deg, rgba(157, 23, 77, 0.25) 0%, rgba(236, 72, 153, 0.14) 100%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .hidden { display: none !important; }
+    /* ================= LOGIN ================= */
+    .login-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    }
+    .login-hero {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      background: linear-gradient(155deg, var(--rose-deep) 0%, var(--rose) 62%, #f472b6 100%);
+      color: #fff;
+      padding: 26px 20px 28px;
+      border-radius: 28px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 14px 32px rgba(157, 23, 77, 0.22);
+    }
+    .login-theme-btn { position: absolute; top: 12px; right: 12px; }
+    .brand-mark {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-bottom: 12px;
+    }
+    .brand-dot { width: 8px; height: 8px; border-radius: 999px; background: #fde047; }
+    .login-title { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.03em; }
+    .login-sub { margin: 6px 0 0; font-size: 13px; opacity: 0.92; }
+    .auth-wrap { width: 100%; max-width: 420px; margin: 0 auto; }
+    .auth-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 26px;
+      padding: 22px 20px; box-shadow: 0 16px 38px rgba(0,0,0,0.1);
+    }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .input-box { position: relative; display: flex; align-items: center; }
+    .input-box input {
+      width: 100%; height: 46px; padding: 0 44px 0 14px;
+      border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font-size: 14px; outline: none;
+    }
+    .toggle-eye {
+      position: absolute; right: 8px; background: transparent; border: none;
+      color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 6px 8px; cursor: pointer;
+    }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 16px; font-size: 12.5px; }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); cursor: pointer; }
+    .check-label input { accent-color: var(--rose); width: 16px; height: 16px; }
+    .link-btn { background: none; border: none; padding: 0; color: var(--rose); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn-primary {
+      width: 100%; height: 48px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, var(--rose-deep), var(--rose));
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.7; cursor: wait; }
+    .alert {
+      background: var(--crimson-soft); border: 1px solid var(--crimson-border); color: var(--crimson);
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 600; margin-top: 12px;
+    }
+    .auth-footer { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; }
+    /* ================= APP SHELL ================= */
+    .app-shell { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+    .hero {
+      background: linear-gradient(155deg, var(--rose-deep) 0%, var(--rose) 62%, #f472b6 100%);
+      color: #fff; padding: calc(18px + env(safe-area-inset-top)) 16px 34px;
+      border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .hero-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .hero-text { min-width: 0; flex: 1; }
+    .hero-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-sub { font-size: 11.5px; opacity: 0.92; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.32); border-radius: 999px;
+      padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .icon-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .icon-btn.is-syncing { opacity: 0.85; cursor: wait; }
+    .icon-btn.is-syncing svg { animation: spinSync 0.8s linear infinite; }
+    @keyframes spinSync { to { transform: rotate(360deg); } }
+    @media (max-width: 480px) {
+      .hero { padding: calc(14px + env(safe-area-inset-top)) 12px 30px; }
+      .hero-title { font-size: 15px; }
+      .hero-sub { font-size: 10.5px; }
+      .icon-btn { padding: 5px 8px; font-size: 10.5px; }
+    }
+    .wrap { max-width: 900px; margin: -20px auto 0; padding: 0 14px; }
+    .card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 20px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 13.5px; font-weight: 800; }
+    .pill {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--rose-soft); color: var(--rose); white-space: nowrap;
+    }
+    .pill.ok { background: var(--emerald-soft); color: var(--emerald); }
+    .pill.warn { background: var(--amber-soft); color: var(--amber); }
+    .pill.bad { background: var(--crimson-soft); color: var(--crimson); }
+    .mini-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 6px; }
+    @media (max-width: 520px) { .mini-4 { grid-template-columns: repeat(2, 1fr); } }
+    .mini-box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 7px; text-align: center; }
+    .mini-k { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .mini-v { font-size: 16px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .menu-card {
+      text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 13px; cursor: pointer; color: var(--ink); min-height: 86px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .menu-card:hover { border-color: var(--rose); }
+    .menu-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .menu-tag { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .menu-arrow { font-size: 13px; font-weight: 800; color: var(--rose); }
+    .menu-title { font-size: 13.5px; font-weight: 800; margin-top: 10px; }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 8px 0 10px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose-deep), var(--rose)); border-radius: 999px; }
+    .toolbar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+    @media (max-width: 560px) { .toolbar { grid-template-columns: 1fr 1fr; } .toolbar .span-m { grid-column: span 2; } }
+    input, select, textarea {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 12px;
+      padding: 9px 11px; font-size: 13px; color: var(--ink); background: var(--surface); outline: none; font-family: inherit;
+    }
+    select:disabled, input:disabled { opacity: 0.7; }
+    textarea { min-height: 66px; resize: vertical; }
+    .chip-btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 11px; padding: 8px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .chip-btn.active { background: var(--rose-soft); border-color: var(--rose-border); color: var(--rose); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 520px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-save {
+      flex: 1; border: none; border-radius: 14px; padding: 11px 14px;
+      background: linear-gradient(135deg, var(--rose-deep), var(--rose)); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; min-width: 140px;
+    }
+    .btn-save:disabled { opacity: 0.7; cursor: wait; }
+    .btn-reset {
+      border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px;
+      background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-danger {
+      width: 100%; border: 1.5px solid var(--crimson); border-radius: 14px; padding: 11px 14px;
+      background: var(--crimson-soft); color: var(--crimson); font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-danger:disabled { opacity: 0.7; cursor: wait; }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .row-item:last-child { border-bottom: none; }
+    .row-main { font-weight: 700; font-size: 13px; }
+    .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metrics-inline { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .m-tag {
+      font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line); font-variant-numeric: tabular-nums;
+    }
+    .m-tag.pend { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .seg { display: inline-flex; background: var(--seg-bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+    .seg button {
+      border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .seg button.active { background: var(--paper); color: var(--rose); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .profile-card {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--profile-grad);
+      border: 1px solid var(--rose-border); border-radius: 18px; padding: 14px; margin-bottom: 12px;
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 16px; background: var(--rose); color: #fff;
+      font-weight: 900; font-size: 18px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .theme-switch { display: flex; gap: 8px; margin-top: 8px; }
+    .theme-switch button { flex: 1; }
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    .sheet {
+      background: var(--paper); width: 100%; max-width: 520px;
+      border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 18px 20px calc(28px + env(safe-area-inset-bottom));
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 40; max-width: 90vw; text-align: center;
+    }
+    .dock {
+      position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 460px;
+      background: var(--dock-bg); backdrop-filter: blur(10px); color: #fff;
+      border-radius: 999px; padding: 6px; display: flex; justify-content: space-around; gap: 4px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28); z-index: 30; border: 1px solid var(--line);
+    }
+    .dock button {
+      flex: 1; background: transparent; color: var(--dock-text); border: none; border-radius: 999px;
+      padding: 9px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .dock button.active { background: var(--rose); color: #fff; }
+    /* ================= PRINT PAKET RESIGN (3 LEMBAR: FR_TAB_QMS_042) ================= */
+    .print-pack { display: none; }
+    .p-sheet {
+      width: 210mm; min-height: 297mm; padding: 14mm 15mm;
+      background: #fff; color: #141418; font-size: 10.5px; line-height: 1.38;
+      page-break-after: always;
+    }
+    .p-sheet:last-child { page-break-after: auto; }
+    .p-hdr { text-align: center; font-weight: 800; font-size: 13px; }
+    .p-sub { text-align: center; font-weight: 700; font-size: 11px; margin: 2px 0 10px; }
+    .p-meta { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    .p-meta td { padding: 2px 3px; vertical-align: top; }
+    .p-meta .l { width: 225px; }
+    .p-meta .c { width: 12px; text-align: center; }
+    .p-box { border: 1px solid #1f232d; padding: 6px 8px; min-height: 30px; margin-bottom: 7px; }
+    .p-inst { margin: 4px 0 8px 16px; padding: 0; font-size: 9.8px; }
+    .p-chk { width: 100%; border-collapse: collapse; font-size: 9.4px; margin: 6px 0 10px; }
+    .p-chk th, .p-chk td { border: 1px solid #1f232d; padding: 3px 5px; vertical-align: top; }
+    .p-chk th { background: #f6f5f9; text-align: left; }
+    .p-sig-space { height: 46px; }
+    .p-sig-u { font-weight: 800; text-decoration: underline; }
+    .p-sig-r { font-size: 9.8px; color: #4b4e5a; }
+    .p-sig3 { width: 100%; border-collapse: collapse; text-align: center; margin-top: 8px; }
+    .p-sig3 td { width: 33.33%; vertical-align: top; padding: 0 4px; }
+    .p-sig2 { width: 100%; border-collapse: collapse; text-align: center; margin-top: 14px; }
+    .p-sig2 td { width: 50%; vertical-align: top; }
+    .p-sig-right { width: 250px; margin: 18px 0 0 auto; text-align: center; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      #loginView, #appView, #helpBackdrop, .toast { display: none !important; }
+      .print-pack { display: block !important; }
+      .p-sheet { width: 100%; min-height: auto; padding: 8mm 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= LOGIN ================= -->
+  <section id="loginView" class="login-shell">
+    <header class="login-hero">
+      <button type="button" class="icon-btn login-theme-btn theme-toggle-btn" onclick="toggleTheme()">Gelap</button>
+      <div class="brand-mark"><span class="brand-dot"></span><span>LMNS0 • Staging Store Cilacap</span></div>
+      <h1 class="login-title">Portal Operasional</h1>
+      <p class="login-sub">Masuk menggunakan NIK dan password akun shift Anda</p>
+    </header>
+    <main class="auth-wrap">
+      <form class="auth-card" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="nikInput">NIK</label>
+          <div class="input-box">
+            <input id="nikInput" type="text" inputmode="numeric" autocomplete="username" placeholder="Contoh: 10082233" oninput="hideAuthError()" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="passInput">Password</label>
+          <div class="input-box">
+            <input id="passInput" type="password" autocomplete="current-password" placeholder="Masukkan password" oninput="hideAuthError()" required>
+            <button type="button" class="toggle-eye" id="btnTogglePass" onclick="togglePass()">Lihat</button>
+          </div>
+        </div>
+        <div class="meta-row">
+          <label class="check-label"><input type="checkbox" id="rememberNik" checked><span>Ingat NIK</span></label>
+          <button type="button" class="link-btn" onclick="openHelpSheet()">Lupa password?</button>
+        </div>
+        <button id="btnLogin" type="submit" class="btn-primary">Masuk ke Dashboard</button>
+        <div id="authError" class="alert hidden" role="alert" aria-live="polite"></div>
+      </form>
+      <div class="auth-footer">Anteraja Cilacap • SS Kab. Cilacap - Lomanis</div>
+    </main>
+  </section>
+
+  <!-- ================= APP SHELL ================= -->
+  <section id="appView" class="app-shell hidden">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="hero-left">
+          <button type="button" id="btnHeaderBack" class="icon-btn hidden" onclick="handleHeaderBack()">← Kembali</button>
+          <div class="hero-text">
+            <div class="hero-title" id="viewTitle">Ringkasan LMNS0</div>
+            <div class="hero-sub" id="roleSub">Memuat akses...</div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button type="button" class="icon-btn theme-toggle-btn" onclick="toggleTheme()">Gelap</button>
+          <button id="btnSync" type="button" class="icon-btn" title="Sinkronkan data" onclick="runSync(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8"></path><path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16"></path><path d="M21 21v-5h-5"></path>
+            </svg>
+            <span id="syncLabel">Sync</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- TAB 1: RINGKASAN -->
+      <section id="v-ringkasan">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title" id="kpiMonthTitle">Rekap Bulanan</h3>
+              <div class="row-sub" id="monthRangeText">Awal s/d akhir bulan</div>
+            </div>
+            <input id="monthPicker" type="month" style="width:auto;" onchange="onMonthChange(this.value)">
+          </div>
+          <div class="mini-4">
+            <div class="mini-box"><div class="mini-k">Delivery COD</div><div class="mini-v" id="kCod">0</div></div>
+            <div class="mini-box"><div class="mini-k">Non-COD</div><div class="mini-v" id="kNonCod">0</div></div>
+            <div class="mini-box"><div class="mini-k">Pickup</div><div class="mini-v" id="kPu">0</div></div>
+            <div class="mini-box"><div class="mini-k">Pending</div><div class="mini-v" id="kPend" style="color:var(--amber);">0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Rekap Harian</h3>
+            <span class="pill ok" id="kpiDayBadge">-</span>
+          </div>
+          <div class="mini-4">
+            <div class="mini-box"><div class="mini-k">Delivery COD</div><div class="mini-v" id="dCod">0</div></div>
+            <div class="mini-box"><div class="mini-k">Non-COD</div><div class="mini-v" id="dNonCod">0</div></div>
+            <div class="mini-box"><div class="mini-k">Pickup</div><div class="mini-v" id="dPu">0</div></div>
+            <div class="mini-box"><div class="mini-k">Pending</div><div class="mini-v" id="dPend" style="color:var(--amber);">0</div></div>
+          </div>
+        </div>
+        <div class="card" id="kpiComplianceCard">
+          <div class="card-head">
+            <h3 class="card-title">Belum Lapor Hari Ini</h3>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="pill bad" id="kpiCompBadge">0 / 0</span>
+              <button type="button" class="chip-btn" id="btnCopyMissingRingkasan" onclick="copyWaRekap()">Salin WA</button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="kpiCompBar" style="width:0%;"></div></div>
+          <button type="button" id="izBadge" class="chip-btn active hidden" style="width:100%;margin-bottom:8px;" onclick="goTab('produktivitas');openProdSub('ps-absent','Izin Satria')"></button>
+          <div id="kpiMissingList" class="row-sub">Memuat status laporan...</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRODUKTIVITAS -->
+      <section id="v-produktivitas" class="hidden">
+        <div id="prodRoot">
+          <div class="card">
+            <div class="toolbar">
+              <input id="tglInput" type="date" class="span-m" onchange="onDateChange(this.value)">
+              <button type="button" class="chip-btn" onclick="setQuickDate(0)">Hari Ini</button>
+              <button type="button" class="chip-btn" onclick="setQuickDate(-1)">Kemarin</button>
+            </div>
+            <div id="zoneFilterWrap" style="margin-top:8px;">
+              <select id="zoneFilter" onchange="onZoneFilterChange()">
+                <option value="ALL">Semua Zona</option>
+              </select>
+            </div>
+            <div class="card-head" style="margin-top:10px;margin-bottom:6px;">
+              <div>
+                <div class="row-main" id="prodPeriodLabel">Produktivitas Bulanan</div>
+                <div class="row-sub" id="prodPeriodRange">-</div>
+              </div>
+              <div class="seg" id="prodRootPeriodSeg">
+                <button type="button" data-p="day" onclick="setPeriod('day')">Harian</button>
+                <button type="button" data-p="week" onclick="setPeriod('week')">Mingguan</button>
+                <button type="button" class="active" data-p="month" onclick="setPeriod('month')">Bulanan</button>
+              </div>
+            </div>
+            <div class="mini-4">
+              <div class="mini-box"><div class="mini-k">COD</div><div class="mini-v" id="pCod">0</div></div>
+              <div class="mini-box"><div class="mini-k">Non-COD</div><div class="mini-v" id="pNonCod">0</div></div>
+              <div class="mini-box"><div class="mini-k">Pickup</div><div class="mini-v" id="pPu">0</div></div>
+              <div class="mini-box"><div class="mini-k">Pending</div><div class="mini-v" id="pPend" style="color:var(--amber);">0</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Menu Produktivitas</h3>
+              <span class="pill">6 Menu</span>
+            </div>
+            <div class="menu-grid">
+              <button type="button" class="menu-card" onclick="openProdSub('ps-input', 'Input Laporan')">
+                <div class="menu-card-top"><span class="menu-tag">Laporan</span><span class="menu-arrow">→</span></div>
+                <div class="menu-title">Input Laporan</div>
+              </button>
+              <button type="button" class="menu-card" onclick="openProdSub('ps-edit', 'Edit Laporan')">
+                <div class="menu-card-top"><span class="menu-tag">Koreksi</span><span class="menu-arrow">→</span></div>
+                <div class="menu-title">Edit Laporan</div>
+              </button>
+              <button type="button" class="menu-card" onclick="openProdSub('ps-summary', 'Ringkasan Lengkap')">
+                <div class="menu-card-top"><span class="menu-tag">Semua</span><span class="menu-arrow">→</span></div>
+                <div class="menu-title">Ringkasan</div>
+              </button>
+              <button type="button" class="menu-card" onclick="openProdSub('ps-rekap-saya', 'Rekap Saya')">
+                <div class="menu-card-top"><span class="menu-tag">Pribadi</span><span class="menu-arrow">→</span></div>
+                <div class="menu-title">Rekap Saya</div>
+              </button>
+              <button type="button" class="menu-card" onclick="openProdSub('ps-absent', 'Izin Satria')">
+                <div class="menu-card-top"><span class="menu-tag">Absensi</span><span class="menu-arrow">→</span></div>
+                <div class="menu-title">Izin Satria</div>
+              </button>
+              <button type="button" class="menu-card" onclick="openProdSub('ps-monitoring', 'Monitoring Kinerja & Laporan Harian')">
+                <div class="menu-card-top"><span class="menu-tag">Monitoring</span><span class="menu-arrow">→</span></div>
+                <div class="menu-title">Monitoring Kinerja</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB: INPUT / EDIT FORM -->
+        <div id="ps-input" class="card hidden">
+          <div class="card-head"><h3 class="card-title" id="formCardTitle">Form Laporan Harian</h3><span class="pill warn" id="modeBadge">Baru</span></div>
+          <div class="form-grid">
+            <div class="field full"><label for="fTanggal">Tanggal Laporan</label><input id="fTanggal" type="date" onchange="onFormDateChange(this.value)"><div id="fTanggalInfo" class="row-sub"></div></div>
+            <div class="field full"><label for="nikSelect">Personel (NIK - Nama - Zona)</label><select id="nikSelect" onchange="syncFormWithKey()"></select></div>
+            <div class="field"><label for="fNonCod">1. Delivery Non-COD</label><input id="fNonCod" type="number" min="0" value="0"></div>
+            <div class="field"><label for="fCod">2. Delivery COD</label><input id="fCod" type="number" min="0" value="0"></div>
+            <div class="field"><label for="fPu">3. Pickup Sukses</label><input id="fPu" type="number" min="0" value="0"></div>
+            <div class="field"><label for="fPendDel">4. Pending Delivery</label><input id="fPendDel" type="number" min="0" value="0"></div>
+            <div class="field"><label for="fPendPu">5. Pending Pickup</label><input id="fPendPu" type="number" min="0" value="0"></div>
+            <div class="field"><label for="fZona">Zona Aktif</label><input id="fZona" type="text" readonly></div>
+            <div class="field full"><label for="fAlasan">6. Alasan / Catatan Kendala</label><textarea id="fAlasan"></textarea></div>
+          </div>
+          <div id="formAlert" class="alert hidden"></div>
+          <div class="btn-row">
+            <button type="button" class="btn-save" id="btnSave" onclick="saveUpsert()">Simpan Laporan</button>
+            <button type="button" class="btn-reset" onclick="resetInputs()">Reset</button>
+          </div>
+          <div class="row-sub" id="lastUpsertInfo" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- SUB: EDIT LIST -->
+        <div id="ps-edit" class="card hidden">
+          <div class="card-head"><h3 class="card-title">Pilih Laporan untuk Diedit</h3><span class="pill" id="recCount">0 data</span></div>
+          <div id="recordsList"></div>
+        </div>
+
+        <!-- SUB: RINGKASAN PENUH -->
+        <div id="ps-summary" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Rincian Kiriman (Hari Ini • Kemarin • Mingguan • Bulanan)</h3>
+              <span class="pill ok" id="anchorDateBadge">-</span>
+            </div>
+            <div id="periodBreakdownList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title" id="breakdownTitle">Produktivitas Satria</h3>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <div class="seg" id="prodPeriodSeg">
+                  <button type="button" data-p="day" onclick="setPeriod('day')">Harian</button>
+                  <button type="button" data-p="week" onclick="setPeriod('week')">Mingguan</button>
+                  <button type="button" class="active" data-p="month" onclick="setPeriod('month')">Bulanan</button>
+                </div>
+                <select id="limitSelect" style="width:auto;padding:6px 10px;font-size:11.5px;" onchange="renderProductivity()">
+                  <option value="5">Top 5</option>
+                  <option value="10">Top 10</option>
+                  <option value="ALL">Semua</option>
+                </select>
+              </div>
+            </div>
+            <div id="breakdownList"></div>
+          </div>
+        </div>
+
+        <!-- SUB: REKAP SAYA -->
+        <div id="ps-rekap-saya" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Rekap Bulanan Saya</h3>
+                <div class="row-sub" id="myRekapIdentity">-</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="pill ok" id="myRekapDaysBadge">0 hari</span>
+                <button type="button" class="chip-btn" onclick="copyWaRekapSaya()">Salin WA</button>
+              </div>
+            </div>
+            <div class="mini-4">
+              <div class="mini-box"><div class="mini-k">Delivery COD</div><div class="mini-v" id="myCod">0</div></div>
+              <div class="mini-box"><div class="mini-k">Non-COD</div><div class="mini-v" id="myNonCod">0</div></div>
+              <div class="mini-box"><div class="mini-k">Pickup</div><div class="mini-v" id="myPu">0</div></div>
+              <div class="mini-box"><div class="mini-k">Pending</div><div class="mini-v" id="myPend" style="color:var(--amber);">0</div></div>
+            </div>
+            <div class="metrics-inline" style="margin-top:10px;" id="myRekapStats"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Riwayat Laporan Saya</h3>
+              <span class="pill" id="myRekapCount">0 data</span>
+            </div>
+            <div id="myRekapList"></div>
+          </div>
+        </div>
+
+        <!-- SUB: LAPORAN KETIDAKHADIRAN SATRIA (MANDIRI + MANAJEMEN) -->
+        <div id="ps-absent" class="hidden">
+          <div class="card">
+            <div class="card-head"><h3 class="card-title" id="izJudul">Ajukan Izin</h3></div>
+            <div class="form-grid">
+              <div class="field full" id="izSatriaWrap"><label for="izNik">Satria</label><select id="izNik"></select></div>
+              <div class="field full"><label for="izJenis">Jenis</label><select id="izJenis"></select></div>
+              <div class="field"><label for="izMulai">Mulai tanggal</label><input id="izMulai" type="date"></div>
+              <div class="field"><label for="izSelesai">Sampai tanggal</label><input id="izSelesai" type="date"></div>
+              <div class="field full"><label for="izAlasan">Alasan</label><textarea id="izAlasan"></textarea></div>
+            </div>
+            <button type="button" class="btn-save" id="btnIzin" style="width:100%;" onclick="kirimIzin()">Kirim</button>
+            <div id="izPesan" class="row-sub" style="margin-top:8px;"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3 class="card-title">Daftar Izin</h3><button type="button" class="chip-btn" onclick="copyWaAbsent()">Salin WA</button></div>
+            <div id="izList"></div>
+          </div>
+        </div>
+
+        <!-- SUB: MONITORING KINERJA & LAPORAN OPERASIONAL HARIAN -->
+        <div id="ps-monitoring" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Monitoring Kinerja Operasional</h3>
+                <div class="row-sub" id="monSlaText">Rasio keberhasilan kiriman harian</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="pill ok" id="monDateBadge">-</span>
+                <button type="button" class="chip-btn" onclick="copyWaMonitoring()">Salin WA</button>
+              </div>
+            </div>
+            <div class="toolbar" style="margin-bottom:10px;">
+              <input id="monTanggal" type="date" onchange="onMonDateChange(this.value)">
+              <div class="seg" id="monFilterSeg">
+                <button type="button" class="active" data-f="all" onclick="setMonFilter('all')">Semua</button>
+                <button type="button" data-f="done" onclick="setMonFilter('done')">Lapor</button>
+                <button type="button" data-f="pending" onclick="setMonFilter('pending')">Pending</button>
+                <button type="button" data-f="missing" onclick="setMonFilter('missing')">Belum</button>
+              </div>
+            </div>
+            <div class="mini-4">
+              <div class="mini-box"><div class="mini-k">Success Rate</div><div class="mini-v" id="monSuccessRate" style="color:var(--emerald);">0%</div></div>
+              <div class="mini-box"><div class="mini-k">Total Kiriman</div><div class="mini-v" id="monTotalKirim">0</div></div>
+              <div class="mini-box"><div class="mini-k">Total Pending</div><div class="mini-v" id="monTotalPend" style="color:var(--amber);">0</div></div>
+              <div class="mini-box"><div class="mini-k">Catatan Kendala</div><div class="mini-v" id="monIssueCount" style="color:var(--crimson);">0</div></div>
+            </div>
+            <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" id="monSlaBar" style="width:0%;"></div></div>
+          </div>
+          <div class="card" id="monZoneCard">
+            <div class="card-head">
+              <h3 class="card-title">Performa Per Zona</h3>
+              <span class="pill" id="monZoneCount">0 zona</span>
+            </div>
+            <div id="monZoneList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">Laporan Operasional Harian</h3>
+              <span class="pill" id="monListCount">0 personel</span>
+            </div>
+            <div id="monDailyList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROFIL & AKSES -->
+      <section id="v-profil" class="hidden">
+        <div id="profRoot">
+          <div class="profile-card">
+            <div class="avatar" id="profAvatar">LM</div>
+            <div>
+              <div class="row-main" id="profName">-</div>
+              <div class="row-sub" id="profSub">-</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3 class="card-title">List Of Accessible Menus</h3>
+              <span class="pill" id="profMenuCount">0 Menu</span>
+            </div>
+            <div class="menu-grid" id="profMenuGrid"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:4px;">Gaya Tampilan</h3>
+            <div class="theme-switch">
+              <button id="btnThemeLight" type="button" class="chip-btn" onclick="applyTheme('light')">Terang</button>
+              <button id="btnThemeDark" type="button" class="chip-btn" onclick="applyTheme('dark')">Gelap</button>
+            </div>
+          </div>
+          <div class="card">
+            <button type="button" class="btn-danger" onclick="logout()">Keluar dari Portal</button>
+          </div>
+        </div>
+        <div id="sub-password" class="card hidden">
+          <h3 class="card-title" style="margin-bottom:4px;">Ganti Password</h3>
+          <div class="row-sub" style="margin-bottom:10px;">Password baru minimal 6 karakter.</div>
+          <div class="field">
+            <label for="newPassInput">Password Baru</label>
+            <div class="input-box">
+              <input id="newPassInput" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter">
+              <button type="button" class="toggle-eye" onclick="toggleNewPass()">Lihat</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="confirmPassInput">Konfirmasi Password Baru</label>
+            <div class="input-box">
+              <input id="confirmPassInput" type="password" autocomplete="new-password" placeholder="Ulangi password baru">
+            </div>
+          </div>
+          <button type="button" class="btn-save" id="btnChangePass" style="width:100%;" onclick="changePassword()">Simpan Password Baru</button>
+          <div id="passStatus" class="row-sub" style="margin-top:8px;"></div>
+        </div>
+        <div id="sub-email" class="card hidden">
+          <h3 class="card-title" style="margin-bottom:4px;">Email Pemulihan</h3>
+          <div class="row-sub" style="margin-bottom:10px;">Simpan email pribadi untuk alur reset password.</div>
+          <div class="field">
+            <label for="recEmailInput">Alamat Email</label>
+            <input id="recEmailInput" type="email" placeholder="nama@email.com">
+          </div>
+          <button type="button" class="btn-save" style="width:100%;" onclick="notify('Simpan email pemulihan siap dihubungkan ke Supabase')">Simpan Email</button>
+        </div>
+        <div id="sub-add-staff" class="card hidden">
+          <h3 class="card-title" style="margin-bottom:10px;">Daftarkan Satria</h3>
+          <div class="form-grid">
+            <div class="field"><label>NIK</label><input id="addNik" type="text" placeholder="1011XXXX"></div>
+            <div class="field"><label>Role</label><select id="addRole"><option value="kurir">Kurir</option><option value="dw">DW</option></select></div>
+            <div class="field full"><label>Nama Lengkap</label><input id="addNama" type="text"></div>
+            <div class="field full"><label>Zona</label><input id="addZona" type="text" value="LMNS0 Cilacap"></div>
+          </div>
+          <button type="button" class="btn-save" style="width:100%;" onclick="notify('Pendaftaran Satria siap dihubungkan ke Edge Function/Auth')">Daftarkan</button>
+        </div>
+        <div id="sub-deactivate" class="card hidden">
+          <h3 class="card-title" style="margin-bottom:10px;">Nonaktifkan Satria</h3>
+          <div class="field"><label for="deactSelect">Pilih Satria</label><select id="deactSelect"></select></div>
+          <div class="field"><label for="deactReason">Alasan</label><select id="deactReason"><option value="Resign">Resign</option><option value="Mutasi">Mutasi</option><option value="Habis Kontrak">Habis Kontrak</option></select></div>
+          <button type="button" class="btn-danger" id="btnDeactivate" onclick="confirmDeactivate()">Konfirmasi Nonaktif</button>
+          <div id="deactStatus" class="row-sub" style="margin-top:10px;"></div>
+          <button type="button" id="btnGoResignPdf" class="btn-reset hidden" style="width:100%;margin-top:8px;" onclick="openResignFromDeactivate()">Buat Surat Pengunduran Diri (PDF) →</button>
+          <div class="card" style="margin-top:14px;padding:12px;background:var(--surface);">
+            <div class="card-head" style="margin-bottom:6px;">
+              <h4 class="card-title" style="font-size:12.5px;">Riwayat Satria Nonaktif</h4>
+              <span class="pill bad" id="inactiveStaffCount">0</span>
+            </div>
+            <div id="inactiveStaffList" class="row-sub">Memuat riwayat...</div>
+          </div>
+        </div>
+        <div id="sub-resign-pdf" class="card hidden">
+          <div class="card-head">
+            <h3 class="card-title">Surat Pengunduran Diri (3 Lembar)</h3>
+            <span class="pill warn">FR_TAB_QMS_042</span>
+          </div>
+          <div class="field">
+            <label for="rStaffSelect">Pilih Satria dari Database</label>
+            <select id="rStaffSelect" onchange="onResignStaffChange(this.value)"></select>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Nama Satria</label><input id="rNama" type="text" oninput="syncPrint()"></div>
+            <div class="field"><label>NIP / Nomor Mitra</label><input id="rNik" type="text" oninput="syncPrint()"></div>
+          </div>
+          <div class="field">
+            <label>Jabatan / Layanan</label>
+            <input id="rJabatan" type="text" value="SATRIA" oninput="syncPrint()">
+          </div>
+          <div class="form-grid-3">
+            <div class="field"><label>Tanggal Masuk</label><input id="rMasuk" type="date" oninput="syncPrint()"></div>
+            <div class="field"><label>Tanggal Resign (Tidak efektif kerja)</label><input id="rAjukan" type="date" oninput="syncPrint()"></div>
+            <div class="field"><label>Last Working Days</label><input id="rAkhir" type="date" oninput="syncPrint()"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>No. Handphone</label><input id="rHp" type="text" oninput="syncPrint()"></div>
+            <div class="field"><label>Email Pribadi</label><input id="rEmail" type="email" oninput="syncPrint()"></div>
+          </div>
+          <div class="field"><label>Alasan Resign</label><textarea id="rAlasan" placeholder="Permintaan Sendiri" oninput="syncPrint()"></textarea></div>
+          <div class="form-grid">
+            <div class="field"><label>Pindah Kerja — Perusahaan</label><input id="rPerusahaan" type="text" oninput="syncPrint()"></div>
+            <div class="field"><label>Tipe Perusahaan</label><input id="rTipePerusahaan" type="text" oninput="syncPrint()"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Handover — Nama</label><input id="rHandoverNama" type="text" oninput="syncPrint()"></div>
+            <div class="field"><label>Handover — Jabatan</label><input id="rHandoverJabatan" type="text" oninput="syncPrint()"></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-save" onclick="downloadResignPdfDirect()">Unduh File PDF (Download)</button>
+            <div class="row-sub">Tanggal surat otomatis memakai tanggal hari ini.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+    <nav class="dock">
+      <button id="dock-ringkasan" class="active" onclick="goTab('ringkasan')">Ringkasan</button>
+      <button id="dock-produktivitas" onclick="goTab('produktivitas')">Produktivitas</button>
+      <button id="dock-profil" onclick="goTab('profil')">Profil</button>
+    </nav>
+  </section>
+
+  <div id="helpBackdrop" class="backdrop hidden" onclick="if(event.target===this)closeHelpSheet()">
+    <div class="sheet">
+      <div class="card-head"><h3 class="card-title">Bantuan Akses</h3><button type="button" class="chip-btn" onclick="closeHelpSheet()">Tutup</button></div>
+      <p class="row-sub">Hubungi Leader atau Coordinator LMNS0 Cilacap untuk reset password.</p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://hfcvsjoktnkemtvclyju.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmY3Zzam9rdG5rZW10dmNseWp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzQ0ODgsImV4cCI6MjExMzg1MDQ4OH0.7tux0zdscHWxNlLUN4P4tC80pFB-RjVcj5B41DhITyg';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const THEME_KEY = 'lmns0_theme';
+    const INACTIVE_KEY = 'lmns0_inactive_nuks';
+    const ABSENT_LOCAL_KEY = 'lmns0_absences_v1';
+    const QUEUE_KEY = 'lmns0_offline_queue_v1';
+    const APP_TZ = 'Asia/Jakarta';
+    const BLN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+    const ROLE_RULES = {
+      leader:      { label: 'Leader',      isTeam: true },
+      coordinator: { label: 'Coordinator', isTeam: true },
+      manager:     { label: 'Manager',     isTeam: true },
+      kurir:       { label: 'Kurir',       isTeam: false },
+      dw:          { label: 'DW',          isTeam: false }
+    };
+
+    const PROF_MENUS = {
+      team: [
+        { id: 'sub-add-staff', tag: 'SDM', name: 'Daftarkan Satria' },
+        { id: 'sub-password', tag: 'Keamanan', name: 'Ganti Password' },
+        { id: 'sub-deactivate', tag: 'SDM', name: 'Nonaktifkan Satria' },
+        { id: 'sub-resign-pdf', tag: 'PDF', name: 'Surat Pengunduran Diri' }
+      ],
+      self: [
+        { id: 'sub-password', tag: 'Keamanan', name: 'Ganti Password' },
+        { id: 'sub-email', tag: 'Akun', name: 'Email Pemulihan' }
+      ]
+    };
+
+    let currentUser = null;
+    let activeProfile = null;
+    let currentRole = 'kurir';
+    let allStaffList = [];
+    let staffList = [];
+    let records = [];
+    let absences = [];
+    let usingLocalAbsences = false;
+    let period = 'month';
+    let monFilter = 'all';
+    let activeTab = 'ringkasan';
+    let activeSub = null;
+    let isEnteringApp = false;
+    let lastDeactNik = '';
+    let loadSeq = 0;
+    let loadedRangeStart = '';
+    let loadedRangeEnd = '';
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function isManagementRole() {
+      return Boolean(ROLE_RULES[currentRole]?.isTeam);
+    }
+    function isFieldStaff(p) {
+      const r = String(p?.role || 'kurir').toLowerCase();
+      return !(ROLE_RULES[r]?.isTeam);
+    }
+    function canManageAbsenceFor(nik) {
+      if (!activeProfile) return false;
+      return isManagementRole() || String(nik || '').trim() === String(activeProfile.nik || '').trim();
+    }
+    function isValidIsoDate(ymd) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return false;
+      const [y, m, d] = ymd.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+    }
+    function normalizeDateOrToday(ymd) {
+      return isValidIsoDate(ymd) ? ymd : todayStr();
+    }
+    function getLocalInactiveNuks() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(INACTIVE_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr.map(s => String(s).trim()) : []);
+      } catch (_) { return new Set(); }
+    }
+    try { localStorage.removeItem(QUEUE_KEY); } catch (_) {}
+
+    function getTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+    function applyTheme(theme) {
+      const next = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+      document.querySelectorAll('.theme-toggle-btn').forEach(btn => { btn.textContent = next === 'dark' ? 'Terang' : 'Gelap'; });
+      document.getElementById('btnThemeLight')?.classList.toggle('active', next === 'light');
+      document.getElementById('btnThemeDark')?.classList.toggle('active', next === 'dark');
+    }
+    function toggleTheme() { applyTheme(getTheme() === 'dark' ? 'light' : 'dark'); }
+
+    function todayStr() {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: APP_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    }
+    function fmtIdLong(iso) {
+      if (!isValidIsoDate(iso)) return '-';
+      const [y, m, d] = iso.split('-');
+      return `${Number(d)} ${BLN_ID[Number(m) - 1] || m} ${y}`;
+    }
+    function shiftIso(ymd, deltaDays) {
+      const safe = normalizeDateOrToday(ymd);
+      const [y, m, d] = safe.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + deltaDays));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    function monthBounds(ym) {
+      const safeYm = /^\d{4}-\d{2}$/.test(String(ym || '')) ? ym : todayStr().slice(0, 7);
+      const [y, m] = safeYm.split('-').map(Number);
+      const start = `${safeYm}-01`;
+      const endDt = new Date(Date.UTC(y, m, 0));
+      const end = `${endDt.getUTCFullYear()}-${String(endDt.getUTCMonth() + 1).padStart(2, '0')}-${String(endDt.getUTCDate()).padStart(2, '0')}`;
+      return { start, end };
+    }
+    function getRequiredRange() {
+      const tgl = normalizeDateOrToday(document.getElementById('tglInput')?.value);
+      const ym = document.getElementById('monthPicker')?.value || tgl.slice(0, 7);
+      const { start: mStart, end: mEnd } = monthBounds(ym);
+      const weekStart = shiftIso(tgl, -6);
+      const t = monthBounds(tgl.slice(0, 7));
+      return {
+        rangeStart: [weekStart, mStart, t.start].sort()[0],
+        rangeEnd: [mEnd, t.end].sort()[1]
+      };
+    }
+    function isRangeLoaded(rangeStart, rangeEnd) {
+      return Boolean(loadedRangeStart && loadedRangeEnd && rangeStart >= loadedRangeStart && rangeEnd <= loadedRangeEnd);
+    }
+
+    function setAllDateInputs(iso) {
+      const safe = normalizeDateOrToday(iso);
+      ['tglInput', 'fTanggal', 'aTanggal', 'monTanggal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value !== safe) el.value = safe;
+      });
+      const mp = document.getElementById('monthPicker');
+      if (mp && mp.value !== safe.slice(0, 7)) mp.value = safe.slice(0, 7);
+      return safe;
+    }
+
+    function setQuickDate(offsetDays) {
+      const iso = shiftIso(todayStr(), offsetDays);
+      onDateChange(iso);
+    }
+    async function onDateChange(val) {
+      if (!isValidIsoDate(val)) {
+        notify('Format tanggal tidak valid');
+        setAllDateInputs(todayStr());
+        return;
+      }
+      setAllDateInputs(val);
+      const { rangeStart, rangeEnd } = getRequiredRange();
+      if (!isRangeLoaded(rangeStart, rangeEnd) && activeProfile) {
+        try { await syncAll({ preserveInputForm: activeSub === 'ps-input' }); }
+        catch (err) { notify('Gagal muat periode: ' + (err.message || err)); }
+      } else {
+        renderProductivity();
+        renderAbsences();
+        renderMonitoring();
+      }
+      syncFormWithKey();
+    }
+    function onFormDateChange(val) { onDateChange(val); }
+    function onAbsentDateChange(val) { onDateChange(val).then(() => { syncAbsentForm(); renderAbsences(); }); }
+    function onMonDateChange(val) { onDateChange(val).then(() => renderMonitoring()); }
+
+    async function onMonthChange(ym) {
+      if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return;
+      const { start } = monthBounds(ym);
+      const cur = normalizeDateOrToday(document.getElementById('tglInput')?.value);
+      const { rangeStart, rangeEnd } = getRequiredRange();
+      if (!isRangeLoaded(rangeStart, rangeEnd) && activeProfile) {
+        try { await syncAll({ preserveInputForm: activeSub === 'ps-input' }); }
+        catch (err) { notify('Gagal muat periode: ' + (err.message || err)); }
+      } else {
+        renderProductivity();
+      }
+    }
+
+    function onZoneFilterChange() {
+      const zSel = document.getElementById('zoneFilter');
+      const val = zSel?.value || 'ALL';
+      if (val !== 'ALL' && !staffList.some(s => s.zona === val)) {
+        zSel.value = 'ALL';
+      }
+      renderProductivity();
+      renderAbsences();
+      renderMonitoring();
+    }
+
+    function togglePass() {
+      const inp = document.getElementById('passInput');
+      const btn = document.getElementById('btnTogglePass');
+      const hide = inp.type === 'password';
+      inp.type = hide ? 'text' : 'password';
+      btn.textContent = hide ? 'Sembunyi' : 'Lihat';
+    }
+    function toggleNewPass() {
+      const inp = document.getElementById('newPassInput');
+      const conf = document.getElementById('confirmPassInput');
+      const hide = inp.type === 'password';
+      inp.type = hide ? 'text' : 'password';
+      conf.type = hide ? 'text' : 'password';
+    }
+    async function changePassword() {
+      const btn = document.getElementById('btnChangePass');
+      const statusEl = document.getElementById('passStatus');
+      const p1 = document.getElementById('newPassInput').value;
+      const p2 = document.getElementById('confirmPassInput').value;
+      if (!p1 || p1.length < 6) { statusEl.textContent = 'Password baru minimal 6 karakter.'; statusEl.style.color = 'var(--crimson)'; return; }
+      if (p1 !== p2) { statusEl.textContent = 'Konfirmasi password tidak sama.'; statusEl.style.color = 'var(--crimson)'; return; }
+      btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
+      try {
+        const { error } = await sb.auth.updateUser({ password: p1 });
+        if (error) { statusEl.textContent = 'Gagal ganti password: ' + error.message; statusEl.style.color = 'var(--crimson)'; return; }
+        document.getElementById('newPassInput').value = '';
+        document.getElementById('confirmPassInput').value = '';
+        statusEl.textContent = 'Password berhasil diperbarui.'; statusEl.style.color = 'var(--emerald)';
+        notify('Password berhasil diganti');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan Password Baru';
+      }
+    }
+
+    function openHelpSheet() { document.getElementById('helpBackdrop').classList.remove('hidden'); }
+    function closeHelpSheet() { document.getElementById('helpBackdrop').classList.add('hidden'); }
+    function hideAuthError() { document.getElementById('authError')?.classList.add('hidden'); }
+    function formatAuthError(msg) {
+      const raw = String(msg || '').toLowerCase();
+      if (raw.includes('invalid login credentials')) return 'NIK atau password salah. Periksa kembali atau hubungi Leader/Coordinator LMNS0 Cilacap.';
+      if (raw.includes('rate limit')) return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+      return msg || 'Login gagal. Periksa kembali NIK dan password Anda.';
+    }
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      el.textContent = formatAuthError(msg);
+      el.classList.remove('hidden');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function initials(name) {
+      return (name || 'LM').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'LM';
+    }
+    async function resolveEmailByNik(nik) {
+      const cleanNik = String(nik || '').trim();
+      if (!cleanNik) return null;
+      const { data, error } = await sb.rpc('resolve_login_email', { p_nik: cleanNik });
+      if (!error && typeof data === 'string' && data.trim()) return data.trim();
+      return null;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      hideAuthError();
+      const nik = document.getElementById('nikInput').value.trim();
+      const password = document.getElementById('passInput').value;
+      if (!nik || !password) { showAuthError('NIK dan password wajib diisi.'); return; }
+      if (document.getElementById('rememberNik').checked) { try { localStorage.setItem('lmns0_last_nik', nik); } catch (_) {} }
+      btn.disabled = true; btn.textContent = 'Memeriksa akun...';
+      try {
+        const email = await resolveEmailByNik(nik);
+        if (!email) {
+          showAuthError('NIK tidak ditemukan atau layanan login belum tersedia.');
+          return;
+        }
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { showAuthError(error.message || 'NIK atau password salah.'); return; }
+        if (data?.user) await enterApp(data.user);
+      } catch (err) {
+        showAuthError(err?.message || 'Terjadi gangguan saat login.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk ke Dashboard';
+      }
+    }
+
+    async function enterApp(user) {
+      if (isEnteringApp || !user) return;
+      isEnteringApp = true;
+      try {
+        currentUser = user;
+        let profRes = await sb
+          .from('profiles')
+          .select('id, nik, nama, zona, role, status')
+          .eq('id', user.id)
+          .single();
+        if (profRes.error && /column|schema cache/i.test(profRes.error.message || '')) {
+          profRes = await sb
+            .from('profiles')
+            .select('id, nik, nama, zona, role')
+            .eq('id', user.id)
+            .single();
+        }
+        const profile = profRes.data;
+        if (profRes.error && profRes.error.code !== 'PGRST116') {
+          showAuthError('Gagal memuat profil. Periksa koneksi lalu muat ulang halaman.');
+          return;
+        }
+        if (!profile) {
+          await logout({ skipConfirm: true });
+          showAuthError('Profil belum terhubung di tabel profiles.');
+          return;
+        }
+        const cleanNik = String(profile.nik || '').trim();
+        const isInactive = String(profile.status || '').toLowerCase() === 'inactive' || (!profile.status && getLocalInactiveNuks().has(cleanNik));
+        if (isInactive) {
+          await logout({ skipConfirm: true });
+          showAuthError('Akun Anda sudah dinonaktifkan dan tidak dapat masuk. Hubungi Leader atau Coordinator LMNS0 Cilacap.');
+          return;
+        }
+        activeProfile = profile;
+        currentRole = (profile.role || 'kurir').toLowerCase();
+        if (!ROLE_RULES[currentRole]) currentRole = 'kurir';
+        const today = todayStr();
+        setAllDateInputs(today);
+                document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        applyRole();
+        goTab('ringkasan');
+        
+        await syncAll().catch(() => { syncFormWithKey(); notify('Gagal memuat data, tekan Sync'); });
+      } finally {
+        isEnteringApp = false;
+      }
+    }
+
+    async function logout(opts = {}) {
+      try { await sb.auth.signOut(); } catch (_) {}
+      currentUser = null;
+      activeProfile = null;
+      allStaffList = [];
+      staffList = [];
+      records = [];
+      absences = [];
+      loadedRangeStart = '';
+      loadedRangeEnd = '';
+      document.getElementById('passInput').value = '';
+      document.getElementById('newPassInput').value = '';
+      document.getElementById('confirmPassInput').value = '';
+      if (!document.getElementById('rememberNik')?.checked) {
+        document.getElementById('nikInput').value = '';
+      }
+      resetResignForm();
+      closeAllSubs();
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      if (!opts.skipConfirm) notify('Anda telah keluar dari portal');
+    }
+
+    function closeAllSubs() {
+      document.querySelectorAll('#v-produktivitas [id^="ps-"], #v-profil [id^="sub-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById('prodRoot')?.classList.remove('hidden');
+      document.getElementById('profRoot')?.classList.remove('hidden');
+      activeSub = null;
+      document.getElementById('btnHeaderBack')?.classList.add('hidden');
+    }
+    function goTab(tab) {
+      activeTab = tab;
+      closeAllSubs();
+      const titles = { ringkasan: 'Ringkasan LMNS0', produktivitas: 'Produktivitas LMNS0', profil: 'Profil & Akses' };
+      ['ringkasan', 'produktivitas', 'profil'].forEach(k => {
+        document.getElementById('v-' + k).classList.toggle('hidden', k !== tab);
+        document.getElementById('dock-' + k).classList.toggle('active', k === tab);
+      });
+      document.getElementById('viewTitle').textContent = titles[tab] || 'LMNS0 Cilacap';
+    }
+    function openProdSub(id, title) {
+      closeAllSubs();
+      document.getElementById('prodRoot').classList.add('hidden');
+      document.getElementById(id)?.classList.remove('hidden');
+      activeSub = id;
+      document.getElementById('btnHeaderBack').classList.remove('hidden');
+      document.getElementById('viewTitle').textContent = title;
+      if (id === 'ps-input') syncFormWithKey();
+      if (id === 'ps-rekap-saya') renderMyRekap();
+      if (id === 'ps-absent') renderAbsences();
+      if (id === 'ps-monitoring') {
+        const mTgl = document.getElementById('monTanggal');
+        if (mTgl && !mTgl.value) mTgl.value = normalizeDateOrToday(document.getElementById('tglInput')?.value);
+        renderMonitoring();
+      }
+    }
+    function openProfSub(id, title) {
+      closeAllSubs();
+      document.getElementById('profRoot').classList.add('hidden');
+      document.getElementById(id)?.classList.remove('hidden');
+      activeSub = id;
+      document.getElementById('btnHeaderBack').classList.remove('hidden');
+      document.getElementById('viewTitle').textContent = title;
+      if (id === 'sub-resign-pdf') {
+        populateResignStaffDropdown();
+        if (!document.getElementById('rStaffSelect')?.value) resetResignForm();
+        syncPrint();
+      }
+      if (id === 'sub-deactivate') { renderInactiveStaff(); }
+    }
+    function handleHeaderBack() {
+      if (activeSub) goTab(activeTab);
+    }
+
+    function getPeriodWindow(p, anchorStr) {
+      if (p === 'day') return { label: 'Produktivitas Harian', start: anchorStr, end: anchorStr };
+      if (p === 'week') return { label: 'Produktivitas Mingguan (7 Hari)', start: shiftIso(anchorStr, -6), end: anchorStr };
+      const { start, end } = monthBounds(anchorStr.slice(0, 7));
+      return { label: 'Produktivitas Bulanan', start, end };
+    }
+    function setPeriod(p) {
+      period = ['day', 'week', 'month'].includes(p) ? p : 'month';
+      document.querySelectorAll('#prodPeriodSeg button, #prodRootPeriodSeg button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.p === period);
+      });
+      renderProductivity();
+    }
+    function inPeriod(tglStr, anchorStr) {
+      const win = getPeriodWindow(period, anchorStr);
+      return tglStr >= win.start && tglStr <= win.end;
+    }
+
+    function renderProfileMenus() {
+      const list = isManagementRole() ? PROF_MENUS.team : PROF_MENUS.self;
+      document.getElementById('profMenuCount').textContent = `${list.length} Menu`;
+      const grid = document.getElementById('profMenuGrid');
+      grid.innerHTML = list.map(m => `
+        <button type="button" class="menu-card" data-sub="${esc(m.id)}" data-title="${esc(m.name)}">
+          <div class="menu-card-top"><span class="menu-tag">${esc(m.tag)}</span><span class="menu-arrow">&rarr;</span></div>
+          <div class="menu-title">${esc(m.name)}</div>
+        </button>`).join('');
+      grid.querySelectorAll('.menu-card').forEach(btn => {
+        btn.addEventListener('click', () => openProfSub(btn.dataset.sub, btn.dataset.title));
+      });
+    }
+    function applyRole() {
+      const rule = ROLE_RULES[currentRole] || ROLE_RULES.kurir;
+      const mgmt = isManagementRole();
+      document.getElementById('zoneFilterWrap')?.classList.toggle('hidden', !mgmt);
+      document.getElementById('btnCopyMissingRingkasan')?.classList.toggle('hidden', !mgmt);
+      document.getElementById('roleSub').textContent = mgmt
+        ? `Akses ${rule.label} • Staging Store Cilacap`
+        : `Akses ${rule.label} • Cakupan Sendiri`;
+      document.getElementById('kpiMonthTitle').textContent = mgmt ? 'Rekap Bulanan Tim' : 'Rekap Bulanan Saya';
+      document.getElementById('breakdownTitle').textContent = mgmt ? 'Produktivitas Satria' : 'Riwayat Produktivitas Saya';
+      document.getElementById('profAvatar').textContent = initials(activeProfile.nama);
+      document.getElementById('profName').textContent = (activeProfile.nama || activeProfile.nik).toUpperCase();
+      document.getElementById('profSub').textContent = `${rule.label} • ${activeProfile.nik} • ${activeProfile.zona || 'LMNS0 Cilacap'}`;
+      renderProfileMenus();
+    }
+
+    function populateZonesAndStaff() {
+      const zones = [...new Set(staffList.map(s => s.zona).filter(Boolean))].sort();
+      const zSel = document.getElementById('zoneFilter');
+      const prevZ = zSel.value || 'ALL';
+      zSel.innerHTML = `<option value="ALL">Semua Zona</option>` + zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join('');
+      zSel.value = zones.includes(prevZ) ? prevZ : 'ALL';
+      const dSel = document.getElementById('deactSelect');
+      if (dSel) {
+        const deactCandidates = staffList.filter(isFieldStaff);
+        dSel.innerHTML = deactCandidates.map(s => `<option value="${esc(s.nik)}">${esc(s.nama)} (${esc(s.nik)})</option>`).join('');
+      }
+      populateResignStaffDropdown();
+      renderInactiveStaff();
+    }
+    function renderInactiveStaff() {
+      const box = document.getElementById('inactiveStaffList');
+      const badge = document.getElementById('inactiveStaffCount');
+      if (!box || !badge) return;
+      const inactive = allStaffList.filter(s => s.status === 'inactive');
+      badge.textContent = `${inactive.length}`;
+      if (!inactive.length) {
+        box.innerHTML = 'Belum ada Satria nonaktif.';
+        return;
+      }
+      box.innerHTML = inactive.map(s => {
+        const reason = s.deactivated_reason || 'Nonaktif';
+        const tgl = s.deactivated_at ? String(s.deactivated_at).slice(0, 10) : '';
+        return `
+          <div class="row-item" style="cursor:default;">
+            <div>
+              <div class="row-main">${esc(s.nama)} <span class="pill bad">Nonaktif</span></div>
+              <div class="row-sub">${esc(s.nik)} &bull; ${esc(reason)}${tgl ? ` &bull; ${esc(tgl)}` : ''}</div>
+            </div>
+            <button type="button" class="chip-btn" onclick="openResignForNik('${esc(s.nik)}')">PDF</button>
+          </div>`;
+      }).join('');
+    }
+    function openResignForNik(nik) {
+      openProfSub('sub-resign-pdf', 'Surat Pengunduran Diri');
+      const sel = document.getElementById('rStaffSelect');
+      if (sel) {
+        sel.value = nik;
+        onResignStaffChange(nik);
+      }
+    }
+    function populateResignStaffDropdown() {
+      const sel = document.getElementById('rStaffSelect');
+      if (!sel) return;
+      const list = allStaffList.length ? allStaffList : (staffList.length ? staffList : (activeProfile ? [activeProfile] : []));
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">-- Pilih Satria dari Database --</option>` +
+        list.map(s => `<option value="${esc(s.nik)}">${esc(s.nama)} (${esc(s.nik)})</option>`).join('');
+      if (prev && list.some(s => String(s.nik) === String(prev))) sel.value = prev;
+    }
+    function resetResignForm() {
+      const today = todayStr();
+      const ids = ['rNama','rNik','rMasuk','rHp','rEmail','rAlasan','rPerusahaan','rTipePerusahaan','rHandoverNama','rHandoverJabatan'];
+      ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      const rJab = document.getElementById('rJabatan'); if (rJab) rJab.value = 'SATRIA';
+      const rAj = document.getElementById('rAjukan'); if (rAj) rAj.value = '';
+      const rAk = document.getElementById('rAkhir'); if (rAk) rAk.value = '';
+    }
+    function onResignStaffChange(nik) {
+      resetResignForm();
+      const s = allStaffList.find(x => String(x.nik) === String(nik)) || staffList.find(x => String(x.nik) === String(nik));
+      if (!s) { syncPrint(); return; }
+      document.getElementById('rNama').value = s.nama || '';
+      document.getElementById('rNik').value = s.nik || '';
+      document.getElementById('rJabatan').value = s.jabatan || 'SATRIA';
+      document.getElementById('rHp').value = s.no_hp || s.phone || '';
+      document.getElementById('rEmail').value = s.email || '';
+      if (s.tanggal_masuk || s.join_date) {
+        document.getElementById('rMasuk').value = String(s.tanggal_masuk || s.join_date).slice(0, 10);
+      }
+      if (s.deactivated_reason) {
+        document.getElementById('rAlasan').value = s.deactivated_reason;
+      }
+      syncPrint();
+    }
+
+    async function confirmDeactivate() {
+      const nik = document.getElementById('deactSelect')?.value;
+      const reason = document.getElementById('deactReason')?.value || 'Resign';
+      const st = staffList.find(s => String(s.nik) === String(nik)) || allStaffList.find(s => String(s.nik) === String(nik));
+      const statusEl = document.getElementById('deactStatus');
+      const btnPdf = document.getElementById('btnGoResignPdf');
+      const btn = document.getElementById('btnDeactivate');
+      if (!nik || !st) { notify('Pilih Satria terlebih dahulu'); return; }
+      if (!confirm(`Yakin ingin menonaktifkan ${st.nama} (${st.nik}) dengan alasan: ${reason}?`)) return;
+      lastDeactNik = st.nik;
+      btn.disabled = true; btn.textContent = 'Menyimpan ke database...';
+      statusEl.textContent = '';
+      btnPdf.classList.add('hidden');
+      try {
+        const rpcRes = await sb.rpc('deactivate_satria', { p_nik: st.nik, p_reason: reason });
+        if (!rpcRes.error) {
+          statusEl.style.color = 'var(--emerald)';
+          statusEl.textContent = `${st.nama} (${st.nik}) berhasil dinonaktifkan (${reason}).`;
+          notify('Satria dinonaktifkan');
+          await syncAll();
+          if (reason === 'Resign') btnPdf.classList.remove('hidden');
+          return;
+        }
+        const updatePayload = {
+          status: 'inactive',
+          deactivated_reason: reason,
+          deactivated_at: new Date().toISOString()
+        };
+        let query = sb.from('profiles').update(updatePayload);
+        query = st.id ? query.eq('id', st.id) : query.eq('nik', st.nik);
+        let { data, error } = await query.select('id, nik, status');
+        if (error && /column|schema cache/i.test(error.message || '')) {
+          let fallbackQ = sb.from('profiles').update({ status: 'inactive' });
+          fallbackQ = st.id ? fallbackQ.eq('id', st.id) : fallbackQ.eq('nik', st.nik);
+          const retry = await fallbackQ.select('id, nik, status');
+          data = retry.data;
+          error = retry.error;
+        }
+        if (error) {
+          statusEl.style.color = 'var(--crimson)';
+          statusEl.textContent = `Gagal menyimpan ke database: ${error.message}`;
+          notify('Gagal menonaktifkan di database');
+          return;
+        }
+        if (!data || data.length === 0) {
+          statusEl.style.color = 'var(--crimson)';
+          statusEl.textContent = 'Database menolak perubahan (0 baris diperbarui). Periksa izin akses (RLS) tabel profiles.';
+          notify('Perubahan tidak tersimpan ke database');
+          return;
+        }
+        statusEl.style.color = 'var(--emerald)';
+        statusEl.textContent = `${st.nama} (${st.nik}) berhasil dinonaktifkan di database (${reason}).`;
+        notify('Satria dinonaktifkan di database');
+        await syncAll();
+        if (reason === 'Resign') btnPdf.classList.remove('hidden');
+      } catch (err) {
+        statusEl.style.color = 'var(--crimson)';
+        statusEl.textContent = `Terjadi kesalahan: ${err?.message || err}`;
+        notify('Gagal menonaktifkan');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Konfirmasi Nonaktif';
+      }
+    }
+    function openResignFromDeactivate() { openResignForNik(lastDeactNik); }
+
+    function initNikSelect() {
+      const mgmt = isManagementRole();
+      const sel = document.getElementById('nikSelect');
+      const tgl = document.getElementById('tglInput').value;
+      const list = mgmt ? allStaffList.filter(s => isFieldStaff(s) && (s.status !== 'inactive' || findRecord(tgl, s.nik))) : [activeProfile];
+      const prev = sel.value;
+      sel.innerHTML = (mgmt ? '<option value="">-- Pilih Satria --</option>' : '') +
+        list.map(s => `<option value="${esc(s.nik)}">${esc(s.nik)} - ${esc(s.nama)} (${esc(s.zona || 'LMNS0 Cilacap')})</option>`).join('');
+      if (list.some(s => s.nik === prev)) sel.value = prev;
+      sel.disabled = !mgmt;
+      syncFormWithKey();
+    }
+    function mapRow(r) {
+      return {
+        tanggal: r.tanggal,
+        nik: String(r.nik || '').trim(),
+        nonCod: Number(r.non_cod || 0),
+        cod: Number(r.cod || 0),
+        pu: Number(r.pu || 0),
+        pendDel: Number(r.pend_del || 0),
+        pendPu: Number(r.pend_pu || 0),
+        alasan: r.alasan || ''
+      };
+    }
+    function mapAbsenceRow(r) {
+      return { tanggal: r.tanggal, nik: String(r.nik || '').trim(), status: r.status || 'Izin', keterangan: r.keterangan || '' };
+    }
+    function getLocalAbsences() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(ABSENT_LOCAL_KEY) || '[]');
+        return Array.isArray(arr) ? arr.map(mapAbsenceRow) : [];
+      } catch (_) { return []; }
+    }
+    function saveLocalAbsences(list) {
+      try { localStorage.setItem(ABSENT_LOCAL_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    async function fetchProductivityPeriod(rangeStart, rangeEnd, mgmt, cleanNik) {
+      const cols = 'tanggal, nik, non_cod, cod, pu, pend_del, pend_pu, alasan, updated_at';
+      const pageSize = 1000;
+      let from = 0;
+      const allRows = [];
+      while (true) {
+        let req = sb
+          .from('productivity_daily')
+          .select(cols)
+          .gte('tanggal', rangeStart)
+          .lte('tanggal', rangeEnd)
+          .order('tanggal', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (!mgmt) req = req.eq('nik', cleanNik);
+        const { data, error } = await req;
+        if (error) throw error;
+        const batch = data || [];
+        allRows.push(...batch);
+        if (batch.length < pageSize) break;
+        from += pageSize;
+      }
+      return allRows;
+    }
+    let izinRows = [], izinError = '';
+    async function fetchAbsencesPeriod(rangeStart, rangeEnd, mgmt, cleanNik) {
+      let q = sb.from('izin_satria').select('*').or(`status.eq.Menunggu,selesai.gte.${rangeStart}`)
+        .order('id', { ascending: false }).limit(1000);
+      if (!mgmt) q = q.eq('nik', cleanNik);
+      const { data, error } = await q;
+      izinError = error ? error.message : '';
+      izinRows = data || [];
+      const hari = [];
+      izinRows.filter(r => r.status === 'Disetujui').forEach(r => {
+        for (let d = r.mulai; d <= r.selesai; d = shiftIso(d, 1)) hari.push({ tanggal: d, nik: String(r.nik).trim(), status: r.jenis, keterangan: r.alasan || '' });
+      });
+      return hari;
+    }
+
+    async function syncAll({ preserveInputForm = false } = {}) {
+      const seq = ++loadSeq;
+      const mgmt = isManagementRole();
+      const cleanNik = String(activeProfile.nik || '').trim();
+      const selectCols = 'id, nik, nama, zona, role, status, deactivated_reason, deactivated_at';
+      const fallbackCols = 'id, nik, nama, zona, role';
+      const runProf = (cols) => (mgmt
+        ? sb.from('profiles').select(cols).order('nik', { ascending: true })
+        : sb.from('profiles').select(cols).eq('id', currentUser.id));
+      let profRes = await runProf(selectCols);
+      if (profRes.error && /column|schema cache/i.test(profRes.error.message || '')) {
+        profRes = await runProf(fallbackCols);
+      }
+      if (profRes.error) throw profRes.error;
+      const { rangeStart, rangeEnd } = getRequiredRange();
+      const [prodRows, absentRows] = await Promise.all([
+        fetchProductivityPeriod(rangeStart, rangeEnd, mgmt, cleanNik),
+        fetchAbsencesPeriod(rangeStart, rangeEnd, mgmt, cleanNik)
+      ]);
+      if (seq !== loadSeq) return;
+      loadedRangeStart = rangeStart; loadedRangeEnd = rangeEnd;
+      const localInactive = getLocalInactiveNuks();
+      allStaffList = (profRes.data || []).map(p => {
+        const nik = String(p.nik || '').trim();
+        const dbStatus = p.status ? String(p.status).toLowerCase() : '';
+        const isInactive = dbStatus ? dbStatus === 'inactive' : localInactive.has(nik);
+        return { ...p, nik, zona: p.zona || 'LMNS0 Cilacap', status: isInactive ? 'inactive' : 'active' };
+      });
+      staffList = allStaffList.filter(p => p.status !== 'inactive');
+      records = prodRows.map(mapRow);
+      absences = absentRows;
+      populateZonesAndStaff();
+      initNikSelect();
+      renderProductivity();
+      renderMyRekap();
+      renderAbsences();
+      renderMonitoring();
+      
+    }
+
+    function findRecord(tgl, nik) { return records.find(r => r.tanggal === tgl && r.nik === String(nik).trim()) || null; }
+    function findAbsence(tgl, nik) { return absences.find(a => a.tanggal === tgl && a.nik === String(nik).trim()) || null; }
+
+    let formKey = '', formDirty = false, formHadRecord = false, saving = false;
+    const NUM_IDS = ['fNonCod', 'fCod', 'fPu', 'fPendDel', 'fPendPu'];
+    function lockReason(tgl) {
+      const today = todayStr();
+      if (tgl > today) return 'Tanggal di masa depan tidak bisa diisi.';
+      if (isManagementRole()) return '';
+      let batas = today.slice(0, 8) + '01';
+      if (Number(today.slice(8)) <= 2) batas = shiftIso(batas, -1).slice(0, 8) + '01';
+      return tgl < batas ? 'Periode sudah terkunci. Hubungi Leader untuk koreksi.' : '';
+    }
+    function fillForm(ex) {
+      const v = ex ? [ex.nonCod, ex.cod, ex.pu, ex.pendDel, ex.pendPu] : [0, 0, 0, 0, 0];
+      NUM_IDS.forEach((id, i) => { document.getElementById(id).value = v[i]; });
+      document.getElementById('fAlasan').value = ex && ex.alasan !== '-' ? ex.alasan : '';
+    }
+    function formAlert(msg) {
+      const el = document.getElementById('formAlert');
+      el.textContent = msg; el.classList.toggle('hidden', !msg);
+    }
+    function syncFormWithKey() {
+      if (!activeProfile) return;
+      const tgl = normalizeDateOrToday(document.getElementById('tglInput').value);
+      const nik = document.getElementById('nikSelect').value;
+      const st = allStaffList.find(s => s.nik === nik) || activeProfile;
+      document.getElementById('fZona').value = st.zona || 'LMNS0 Cilacap';
+      document.getElementById('fTanggal').max = todayStr();
+      document.getElementById('fTanggalInfo').textContent = fmtIdLong(tgl) + (tgl === todayStr() ? ' (hari ini)' : ' (bukan hari ini)');
+      const ready = Boolean(nik) && isRangeLoaded(tgl, tgl);
+      const ex = ready ? findRecord(tgl, nik) : null;
+      if (!nik) { fillForm(null); formKey = ''; formDirty = false; }
+      else if (ready) {
+        const key = `${tgl}|${nik}`;
+        const keep = formDirty && (key === formKey || (!ex && !formHadRecord && formKey.endsWith(`|${nik}`)));
+        if (!keep) { fillForm(ex); formDirty = false; }
+        formKey = key; formHadRecord = Boolean(ex);
+      }
+      const lock = lockReason(tgl);
+      [...NUM_IDS, 'fAlasan'].forEach(id => { document.getElementById(id).readOnly = !ready || Boolean(lock); });
+      const badge = document.getElementById('modeBadge');
+      badge.textContent = ex ? 'Mode Edit' : 'Baru'; badge.className = ex ? 'pill ok' : 'pill warn';
+      if (!saving) {
+        const btn = document.getElementById('btnSave');
+        btn.disabled = !ready || Boolean(lock);
+        btn.textContent = !nik ? 'Pilih Satria dulu' : !ready ? 'Data belum dimuat (tekan Sync)' : ex ? 'Perbarui Laporan' : 'Simpan Laporan';
+      }
+      formAlert(lock);
+    }
+    function resetInputs() {
+      if (document.getElementById('fCod').readOnly) return;
+      fillForm(null); formDirty = true; notify('Form direset');
+    }
+    async function saveUpsert() {
+      const btn = document.getElementById('btnSave');
+      const tanggal = normalizeDateOrToday(document.getElementById('tglInput').value);
+      const nik = String(document.getElementById('nikSelect').value).trim();
+      if (saving || !nik || !isRangeLoaded(tanggal, tanggal) || lockReason(tanggal)) { syncFormWithKey(); return; }
+      const angka = id => Math.max(0, Math.floor(Number(document.getElementById(id).value) || 0));
+      const payload = { tanggal, nik, non_cod: angka('fNonCod'), cod: angka('fCod'), pu: angka('fPu'),
+        pend_del: angka('fPendDel'), pend_pu: angka('fPendPu'),
+        alasan: document.getElementById('fAlasan').value.trim() || '-', updated_at: new Date().toISOString() };
+      if (!(payload.non_cod + payload.cod + payload.pu + payload.pend_del + payload.pend_pu) && !confirm('Semua angka 0. Tetap simpan?')) return;
+      saving = true; btn.disabled = true; btn.textContent = 'Menyimpan...';
+      let gagal = '';
+      try {
+        const { error } = await sb.from('productivity_daily').upsert(payload, { onConflict: 'tanggal,nik' });
+        if (error) gagal = error.message;
+      } catch (err) { gagal = err.message || String(err); }
+      saving = false;
+      if (gagal) {
+        btn.disabled = false; btn.textContent = 'Coba Simpan Lagi';
+        formAlert('BELUM tersimpan: ' + gagal); notify('Gagal simpan');
+        return;
+      }
+      records = [mapRow(payload), ...records.filter(r => !(r.tanggal === tanggal && r.nik === nik))];
+      formDirty = false;
+      document.getElementById('lastUpsertInfo').textContent = `Tersimpan • ${fmtIdLong(tanggal)} • ${nik}`;
+      notify('Data tersimpan');
+      syncFormWithKey(); renderProductivity();
+      syncAll().catch(() => notify('Tersimpan, tetapi gagal memuat ulang'));
+    }
+
+    function openInputForNik(nik) {
+      goTab('produktivitas');
+      openProdSub('ps-input', 'Input Laporan');
+      if (nik) { document.getElementById('nikSelect').value = nik; syncFormWithKey(); }
+    }
+    function summarizeRange(list, startStr, endStr) {
+      return list
+        .filter(r => r.tanggal >= startStr && r.tanggal <= endStr)
+        .reduce((acc, r) => {
+          acc.cod += r.cod; acc.nonCod += r.nonCod; acc.pu += r.pu;
+          acc.pend += r.pendDel + r.pendPu; acc.total += r.cod + r.nonCod + r.pu; acc.count += 1;
+          return acc;
+        }, { cod: 0, nonCod: 0, pu: 0, pend: 0, total: 0, count: 0 });
+    }
+    function renderPeriodBreakdown(scoped, tgl) {
+      const badge = document.getElementById('anchorDateBadge');
+      const box = document.getElementById('periodBreakdownList');
+      if (!badge || !box) return;
+      badge.textContent = tgl;
+      const scopedRecs = records.filter(r => scoped.some(s => s.nik === r.nik));
+      const yesterday = shiftIso(tgl, -1);
+      const weekStart = shiftIso(tgl, -6);
+      const { start: mStart, end: mEnd } = monthBounds(tgl.slice(0, 7));
+      const rows = [
+        { label: 'Hari Ini', range: tgl, data: summarizeRange(scopedRecs, tgl, tgl) },
+        { label: 'Kemarin', range: yesterday, data: summarizeRange(scopedRecs, yesterday, yesterday) },
+        { label: 'Mingguan (7 Hari)', range: `${weekStart} s/d ${tgl}`, data: summarizeRange(scopedRecs, weekStart, tgl) },
+        { label: 'Bulanan', range: `${mStart} s/d ${mEnd}`, data: summarizeRange(scopedRecs, mStart, mEnd) }
+      ];
+      box.innerHTML = rows.map(({ label, range, data }) => `
+        <div class="row-item" style="cursor:default;">
+          <div>
+            <div class="row-main">${esc(label)} <span class="pill">${data.count} laporan</span></div>
+            <div class="row-sub">${esc(range)}</div>
+            <div class="metrics-inline">
+              <span class="m-tag">COD ${data.cod}</span><span class="m-tag">Non-COD ${data.nonCod}</span>
+              <span class="m-tag">Pickup ${data.pu}</span><span class="m-tag pend">Pending ${data.pend}</span>
+            </div>
+          </div>
+          <span class="pill ok">Total ${data.total}</span>
+        </div>`).join('');
+    }
+    function renderMyRekap() {
+      if (!activeProfile) return;
+      const myNik = String(activeProfile.nik || '').trim();
+      const tgl = normalizeDateOrToday(document.getElementById('tglInput')?.value);
+      const ym = document.getElementById('monthPicker')?.value || tgl.slice(0, 7);
+      const { start: mStart, end: mEnd } = monthBounds(ym);
+      const myRecs = records
+        .filter(r => r.nik === myNik && r.tanggal >= mStart && r.tanggal <= mEnd)
+        .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      const sum = summarizeRange(myRecs, mStart, mEnd);
+      const avg = sum.count ? Math.round(sum.total / sum.count) : 0;
+      const myAbs = absences.filter(a => a.nik === myNik && a.tanggal >= mStart && a.tanggal <= mEnd);
+      const idEl = document.getElementById('myRekapIdentity');
+      if (idEl) idEl.textContent = `${activeProfile.nama || myNik} (${myNik}) • ${mStart} s/d ${mEnd}`;
+      const daysBadge = document.getElementById('myRekapDaysBadge');
+      if (daysBadge) daysBadge.textContent = `${sum.count} hari lapor`;
+      document.getElementById('myCod').textContent = sum.cod;
+      document.getElementById('myNonCod').textContent = sum.nonCod;
+      document.getElementById('myPu').textContent = sum.pu;
+      document.getElementById('myPend').textContent = sum.pend;
+      const statsEl = document.getElementById('myRekapStats');
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <span class="m-tag">Total Sukses ${sum.total}</span>
+          <span class="m-tag">Rata-rata ${avg}/hari</span>
+          
+        `;
+      }
+      document.getElementById('myRekapCount').textContent = `${myRecs.length} data`;
+      const listEl = document.getElementById('myRekapList');
+      if (listEl) {
+        listEl.innerHTML = myRecs.length
+          ? myRecs.map(r => `
+              <div class="row-item" onclick="onDateChange('${esc(r.tanggal)}').then(()=>openInputForNik('${esc(myNik)}'));">
+                <div>
+                  <div class="row-main">${esc(fmtIdLong(r.tanggal))}</div>
+                  <div class="metrics-inline">
+                    <span class="m-tag">COD ${r.cod}</span><span class="m-tag">Non-COD ${r.nonCod}</span>
+                    <span class="m-tag">Pickup ${r.pu}</span><span class="m-tag pend">Pending ${r.pendDel + r.pendPu}</span>
+                  </div>
+                  ${r.alasan && r.alasan !== '-' ? `<div class="row-sub">Catatan: ${esc(r.alasan)}</div>` : ''}
+                </div>
+                <span class="pill ok">Total ${r.cod + r.nonCod + r.pu}</span>
+              </div>`).join('')
+          : '<div class="row-sub">Belum ada laporan Anda pada bulan ini.</div>';
+      }
+    }
+    function copyWaRekapSaya() {
+      if (!activeProfile) return;
+      const myNik = String(activeProfile.nik || '').trim();
+      const ym = document.getElementById('monthPicker')?.value || todayStr().slice(0, 7);
+      const { start: mStart, end: mEnd } = monthBounds(ym);
+      const myRecs = records.filter(r => r.nik === myNik && r.tanggal >= mStart && r.tanggal <= mEnd);
+      const sum = summarizeRange(myRecs, mStart, mEnd);
+      const txt = `Rekap Produktivitas ${activeProfile.nama || myNik} (${myNik})\nPeriode: ${mStart} s/d ${mEnd}\nHari Lapor: ${sum.count}\nDelivery COD: ${sum.cod}\nDelivery Non-COD: ${sum.nonCod}\nPickup: ${sum.pu}\nPending: ${sum.pend}\nTotal Sukses: ${sum.total}`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      notify('Rekap Saya disalin ke WA');
+    }
+
+    function isiPilihan(id, opsi) {
+      const el = document.getElementById(id), prev = el.value;
+      el.innerHTML = opsi.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+      if (opsi.some(o => o[0] === prev)) el.value = prev;
+    }
+    function renderAbsences() {
+      if (!activeProfile) return;
+      const mgmt = isManagementRole();
+      const tunggu = izinRows.filter(r => r.status === 'Menunggu').length;
+      const badge = document.getElementById('izBadge');
+      badge.classList.toggle('hidden', !mgmt || !tunggu);
+      badge.textContent = `${tunggu} pengajuan izin menunggu persetujuan`;
+      document.getElementById('izJudul').textContent = mgmt ? 'Catat Izin Satria' : 'Ajukan Izin';
+      document.getElementById('izSatriaWrap').classList.toggle('hidden', !mgmt);
+      isiPilihan('izNik', mgmt
+        ? [['', '-- Pilih Satria --'], ...staffList.filter(isFieldStaff).map(p => [p.nik, `${p.nama} (${p.nik})`])]
+        : [[activeProfile.nik, activeProfile.nama]]);
+      isiPilihan('izJenis', (mgmt ? ['Sakit', 'Izin', 'Cuti', 'Libur', 'Tanpa Keterangan'] : ['Sakit', 'Izin', 'Cuti']).map(x => [x, x]));
+      ['izMulai', 'izSelesai'].forEach(id => { const el = document.getElementById(id); if (!el.value) el.value = todayStr(); });
+      const rows = [...izinRows].sort((a, b) => (b.status === 'Menunggu') - (a.status === 'Menunggu') || b.mulai.localeCompare(a.mulai));
+      const tombol = (id, status, label) => `<button type="button" class="chip-btn" onclick="putuskanIzin(${Number(id)},'${status}')">${label}</button>`;
+      document.getElementById('izList').innerHTML = izinError
+        ? `<div class="alert">Data izin gagal dimuat: ${esc(izinError)}</div>`
+        : rows.map(r => {
+            const p = allStaffList.find(x => x.nik === String(r.nik).trim()) || activeProfile;
+            let aksi = '';
+            if (mgmt && r.status === 'Menunggu') aksi = tombol(r.id, 'Disetujui', 'Setujui') + tombol(r.id, 'Ditolak', 'Tolak');
+            else if ((mgmt && r.status === 'Disetujui') || r.status === 'Menunggu') aksi = tombol(r.id, 'Dibatalkan', 'Batalkan');
+            const warna = r.status === 'Disetujui' ? 'ok' : r.status === 'Menunggu' ? 'warn' : 'bad';
+            return `<div class="row-item" style="cursor:default;flex-wrap:wrap;">
+              <div>
+                <div class="row-main">${esc(mgmt ? p.nama : r.jenis)} <span class="pill ${warna}">${esc(r.status)}</span></div>
+                <div class="row-sub">${esc(r.jenis)} • ${fmtIdLong(r.mulai)}${r.selesai !== r.mulai ? ' s/d ' + fmtIdLong(r.selesai) : ''}</div>
+                <div class="row-sub">${esc(r.alasan || '-')}</div>
+                ${r.diputus_nama ? `<div class="row-sub">Diproses ${esc(r.diputus_nama)}, ${fmtIdLong(String(r.diputus_pada).slice(0, 10))}${r.catatan_keputusan ? ': ' + esc(r.catatan_keputusan) : ''}</div>` : ''}
+              </div>
+              <div style="display:flex;gap:6px;">${aksi}</div>
+            </div>`;
+          }).join('') || '<div class="row-sub">Belum ada izin.</div>';
+    }
+    async function kirimIzin() {
+      const v = id => document.getElementById(id).value.trim();
+      const pesan = document.getElementById('izPesan'), btn = document.getElementById('btnIzin');
+      const nik = v('izNik'), mulai = v('izMulai'), selesai = v('izSelesai'), alasan = v('izAlasan');
+      pesan.style.color = 'var(--crimson)';
+      if (!nik || !mulai || !selesai || !alasan) { pesan.textContent = 'Lengkapi Satria, tanggal, dan alasan.'; return; }
+      if (selesai < mulai || selesai > shiftIso(mulai, 30)) { pesan.textContent = 'Rentang tanggal tidak valid (maksimal 31 hari).'; return; }
+      btn.disabled = true; pesan.textContent = '';
+      try {
+        const { error } = await sb.from('izin_satria').insert({ nik, mulai, selesai, jenis: v('izJenis'), alasan });
+        if (error) { pesan.textContent = 'BELUM terkirim: ' + error.message; return; }
+        document.getElementById('izAlasan').value = '';
+        pesan.style.color = 'var(--emerald)';
+        pesan.textContent = isManagementRole() ? 'Izin dicatat.' : 'Pengajuan terkirim, menunggu persetujuan.';
+        await syncAll().catch(() => notify('Tekan Sync untuk memuat ulang'));
+      } finally { btn.disabled = false; }
+    }
+    async function putuskanIzin(id, status) {
+      const ubah = { status };
+      if (status === 'Ditolak') {
+        const alasan = (prompt('Alasan penolakan:') || '').trim();
+        if (!alasan) return;
+        ubah.catatan_keputusan = alasan;
+      } else if (!confirm(`Ubah status menjadi ${status}?`)) return;
+      const { data, error } = await sb.from('izin_satria').update(ubah).eq('id', id).select('id');
+      if (error || !data?.length) alert('Gagal: ' + (error?.message || 'data tidak berubah, tekan Sync'));
+      else notify('Status: ' + status);
+      await syncAll().catch(() => notify('Tekan Sync untuk memuat ulang'));
+    }
+    function copyWaAbsent() {
+      const tgl = normalizeDateOrToday(document.getElementById('aTanggal')?.value || document.getElementById('tglInput')?.value);
+      const zone = document.getElementById('zoneFilter')?.value || 'ALL';
+      const scoped = staffList.filter(s => isFieldStaff(s) && (zone === 'ALL' || s.zona === zone));
+      const dayAbs = absences.filter(a => a.tanggal === tgl && scoped.some(s => s.nik === a.nik));
+      const lines = dayAbs.map(a => {
+        const s = scoped.find(x => x.nik === a.nik);
+        return `- ${s ? s.nama : a.nik} [${a.status}] (${a.keterangan || '-'})`;
+      });
+      navigator.clipboard?.writeText(`Ketidakhadiran Satria LMNS0 (${tgl})\nTotal (${lines.length}):\n${lines.join('\n') || '- Nihil'}`).catch(() => {});
+      notify('Daftar ketidakhadiran disalin ke WA');
+    }
+
+    function setMonFilter(val) {
+      monFilter = val || 'all';
+      document.querySelectorAll('#monFilterSeg button').forEach(b => b.classList.toggle('active', b.dataset.f === monFilter));
+      renderMonitoring();
+    }
+    function renderMonitoring() {
+      if (!activeProfile) return;
+      const mgmt = isManagementRole();
+      const tgl = normalizeDateOrToday(document.getElementById('monTanggal')?.value || document.getElementById('tglInput')?.value);
+      const zone = document.getElementById('zoneFilter')?.value || 'ALL';
+      const baseStaff = staffList.length ? staffList : [activeProfile];
+      const scopedAll = baseStaff.filter(s => (mgmt || s.nik === String(activeProfile.nik).trim()) && (!mgmt || zone === 'ALL' || s.zona === zone));
+      const scoped = mgmt ? scopedAll.filter(isFieldStaff) : scopedAll;
+      const dayRecs = records.filter(r => r.tanggal === tgl && scoped.some(s => s.nik === r.nik));
+      const dayAbs = absences.filter(a => a.tanggal === tgl && scoped.some(s => s.nik === a.nik));
+
+      let totalSuccess = 0, totalPend = 0, issueCount = 0;
+      dayRecs.forEach(r => {
+        totalSuccess += r.cod + r.nonCod + r.pu;
+        totalPend += r.pendDel + r.pendPu;
+        if (r.alasan && r.alasan.trim() && r.alasan.trim() !== '-') issueCount += 1;
+      });
+      const grandTotal = totalSuccess + totalPend;
+      const slaPct = grandTotal ? Math.round((totalSuccess / grandTotal) * 100) : 0;
+
+      const badge = document.getElementById('monDateBadge'); if (badge) badge.textContent = tgl;
+      const elRate = document.getElementById('monSuccessRate'); if (elRate) elRate.textContent = `${slaPct}%`;
+      const elKirim = document.getElementById('monTotalKirim'); if (elKirim) elKirim.textContent = totalSuccess;
+      const elPend = document.getElementById('monTotalPend'); if (elPend) elPend.textContent = totalPend;
+      const elIssue = document.getElementById('monIssueCount'); if (elIssue) elIssue.textContent = issueCount;
+      const slaBar = document.getElementById('monSlaBar'); if (slaBar) slaBar.style.width = `${slaPct}%`;
+      const slaText = document.getElementById('monSlaText'); if (slaText) slaText.textContent = `${dayRecs.length} laporan masuk • ${slaPct}% rasio sukses (${totalSuccess}/${grandTotal || 0} paket)`;
+
+      const zonesMap = {};
+      scoped.forEach(st => {
+        const z = st.zona || 'LMNS0 Cilacap';
+        if (!zonesMap[z]) zonesMap[z] = { zona: z, staff: 0, reported: 0, success: 0, pend: 0 };
+        zonesMap[z].staff += 1;
+        const r = dayRecs.find(x => x.nik === st.nik);
+        if (r) {
+          zonesMap[z].reported += 1;
+          zonesMap[z].success += r.cod + r.nonCod + r.pu;
+          zonesMap[z].pend += r.pendDel + r.pendPu;
+        }
+      });
+      const zoneRows = Object.values(zonesMap).sort((a, b) => b.success - a.success);
+      const zoneCountEl = document.getElementById('monZoneCount'); if (zoneCountEl) zoneCountEl.textContent = `${zoneRows.length} zona`;
+      const zoneListEl = document.getElementById('monZoneList');
+      if (zoneListEl) {
+        zoneListEl.innerHTML = zoneRows.length
+          ? zoneRows.map(z => {
+              const tot = z.success + z.pend;
+              const pct = tot ? Math.round((z.success / tot) * 100) : 0;
+              return `
+                <div class="row-item" style="cursor:default;">
+                  <div>
+                    <div class="row-main">${esc(z.zona)} <span class="pill ${pct >= 90 ? 'ok' : (pct >= 70 ? 'warn' : 'bad')}">${pct}% SLA</span></div>
+                    <div class="row-sub">Lapor ${z.reported}/${z.staff} Satria &bull; Sukses ${z.success} &bull; Pending ${z.pend}</div>
+                  </div>
+                  <span class="pill">${z.success + z.pend} pkt</span>
+                </div>`;
+            }).join('')
+          : '<div class="row-sub">Belum ada data zona untuk tanggal ini.</div>';
+      }
+
+      const enriched = scoped.map(st => {
+        const r = dayRecs.find(x => x.nik === st.nik) || null;
+        const ab = dayAbs.find(x => x.nik === st.nik) || null;
+        const succ = r ? (r.cod + r.nonCod + r.pu) : 0;
+        const pend = r ? (r.pendDel + r.pendPu) : 0;
+        const tot = succ + pend;
+        const rate = tot ? Math.round((succ / tot) * 100) : 0;
+        const isOff = !!ab;
+        return { st, r, ab, succ, pend, rate, isOff };
+      });
+
+      const filtered = enriched.filter(item => {
+        if (monFilter === 'done') return !!item.r;
+        if (monFilter === 'pending') return !!item.r && item.pend > 0;
+        if (monFilter === 'missing') return !item.r && !item.isOff;
+        return true;
+      });
+
+      const listCountEl = document.getElementById('monListCount'); if (listCountEl) listCountEl.textContent = `${filtered.length} personel`;
+      const listEl = document.getElementById('monDailyList');
+      if (!listEl) return;
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="row-sub">Tidak ada data personel sesuai filter.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map(({ st, r, ab, pend, rate, isOff }) => {
+        let statusPill = '<span class="pill bad">Belum Lapor</span>';
+        if (r) {
+          statusPill = pend > 0 ? `<span class="pill warn">Pending ${pend}</span>` : '<span class="pill ok">Selesai</span>';
+        } else if (isOff) {
+          statusPill = `<span class="pill warn">${esc(ab.status)}</span>`;
+        }
+        const metricsHtml = r
+          ? `<div class="metrics-inline">
+              <span class="m-tag">COD ${r.cod}</span><span class="m-tag">Non-COD ${r.nonCod}</span>
+              <span class="m-tag">Pickup ${r.pu}</span><span class="m-tag pend">Pending ${pend}</span>
+              <span class="m-tag">${rate}% SLA</span>
+            </div>
+            ${r.alasan && r.alasan !== '-' ? `<div class="row-sub" style="margin-top:4px;color:var(--crimson);">Kendala: ${esc(r.alasan)}</div>` : ''}`
+          : '';
+        return `
+          <div class="row-item" onclick="openInputForNik('${esc(st.nik)}')">
+            <div style="flex:1;min-width:0;">
+              <div class="row-main">${esc(st.nama)} ${statusPill}</div>
+              <div class="row-sub">${esc(st.nik)} &bull; ${esc(st.zona || 'LMNS0 Cilacap')}</div>
+              ${metricsHtml}
+            </div>
+            <span class="chip-btn">${r ? 'Edit' : 'Isi'}</span>
+          </div>`;
+      }).join('');
+    }
+    function copyWaMonitoring() {
+      const mgmt = isManagementRole();
+      const tgl = normalizeDateOrToday(document.getElementById('monTanggal')?.value || document.getElementById('tglInput')?.value);
+      const zone = document.getElementById('zoneFilter')?.value || 'ALL';
+      const baseStaff = staffList.length ? staffList : [activeProfile];
+      const scopedAll = baseStaff.filter(s => (mgmt || s.nik === String(activeProfile.nik).trim()) && (!mgmt || zone === 'ALL' || s.zona === zone));
+      const scoped = mgmt ? scopedAll.filter(isFieldStaff) : scopedAll;
+      const dayRecs = records.filter(r => r.tanggal === tgl && scoped.some(s => s.nik === r.nik));
+      let succ = 0, pend = 0;
+      dayRecs.forEach(r => { succ += r.cod + r.nonCod + r.pu; pend += r.pendDel + r.pendPu; });
+      const sla = (succ + pend) ? Math.round((succ / (succ + pend)) * 100) : 0;
+      const issues = dayRecs.filter(r => r.alasan && r.alasan.trim() && r.alasan.trim() !== '-').map(r => {
+        const s = scoped.find(x => x.nik === r.nik);
+        return `- ${s ? s.nama : r.nik}: ${r.alasan}`;
+      });
+      const text = [
+        `Monitoring Kinerja LMNS0 (${tgl})`,
+        `Lapor: ${dayRecs.length}/${scoped.length} Satria`,
+        `Sukses: ${succ} | Pending: ${pend} | SLA: ${sla}%`,
+        `Kendala (${issues.length}):`,
+        issues.join('\n') || '- Nihil'
+      ].join('\n');
+      navigator.clipboard?.writeText(text).catch(() => {});
+      notify('Laporan monitoring disalin ke WA');
+    }
+
+    function renderProductivity() {
+      if (!activeProfile) return;
+      const mgmt = isManagementRole();
+      const tgl = normalizeDateOrToday(document.getElementById('tglInput').value);
+      const ym = document.getElementById('monthPicker').value || tgl.slice(0, 7);
+      const { start: mStart, end: mEnd } = monthBounds(ym);
+      const zone = document.getElementById('zoneFilter').value || 'ALL';
+      const limitVal = document.getElementById('limitSelect').value;
+      const baseStaff = staffList.length ? staffList : [activeProfile];
+      const scoped = mgmt ? allStaffList.filter(s => isFieldStaff(s) && (zone === 'ALL' || s.zona === zone)) : [activeProfile];
+      const fieldScoped = scoped.filter(s => s.status !== 'inactive');
+      const scopedRecs = records.filter(r => scoped.some(s => s.nik === r.nik));
+      const monthSum = summarizeRange(scopedRecs, mStart, mEnd);
+      document.getElementById('monthRangeText').textContent = `Awal s/d akhir bulan: ${mStart} s/d ${mEnd}`;
+      document.getElementById('kCod').textContent = monthSum.cod;
+      document.getElementById('kNonCod').textContent = monthSum.nonCod;
+      document.getElementById('kPu').textContent = monthSum.pu;
+      document.getElementById('kPend').textContent = monthSum.pend;
+      const daySum = summarizeRange(scopedRecs, tgl, tgl);
+      document.getElementById('kpiDayBadge').textContent = tgl;
+      document.getElementById('dCod').textContent = daySum.cod;
+      document.getElementById('dNonCod').textContent = daySum.nonCod;
+      document.getElementById('dPu').textContent = daySum.pu;
+      document.getElementById('dPend').textContent = daySum.pend;
+      const dayRecs = scopedRecs.filter(r => r.tanggal === tgl);
+      const doneSet = new Set(dayRecs.map(r => r.nik));
+      const dayAbsList = absences.filter(a => a.tanggal === tgl && fieldScoped.some(s => s.nik === a.nik));
+      const absentSet = new Set(dayAbsList.map(a => a.nik));
+      const activeToday = fieldScoped.filter(s => !absentSet.has(s.nik));
+      const missing = activeToday.filter(s => !doneSet.has(s.nik));
+      const done = activeToday.filter(s => doneSet.has(s.nik));
+      document.getElementById('kpiCompBadge').textContent = `${done.length} / ${activeToday.length} sudah${dayAbsList.length ? ` • ${dayAbsList.length} izin/off` : ''}`;
+      document.getElementById('kpiCompBar').style.width = `${activeToday.length ? Math.round((done.length / activeToday.length) * 100) : 0}%`;
+      const missingBox = document.getElementById('kpiMissingList');
+      if (mgmt) {
+        missingBox.innerHTML = missing.length
+          ? missing.map(s => `
+              <div class="row-item" onclick="openInputForNik('${esc(s.nik)}')">
+                <div><div class="row-main">${esc(s.nama)}</div><div class="row-sub">${esc(s.nik)} &bull; ${esc(s.zona)}</div></div>
+                <span class="chip-btn active">Isi</span>
+              </div>`).join('')
+          : '<div class="row-sub" style="color:var(--emerald);font-weight:700;">Semua Satria aktif sudah mengisi laporan hari ini.</div>';
+      } else {
+        const myNik = String(activeProfile.nik).trim();
+        const selfDone = doneSet.has(myNik);
+        const selfAbs = dayAbsList.find(a => a.nik === myNik);
+        missingBox.innerHTML = selfDone
+          ? '<div class="row-sub" style="color:var(--emerald);font-weight:700;">Anda sudah mengisi laporan hari ini.</div>'
+          : (selfAbs
+              ? `<div class="row-sub" style="color:var(--amber);font-weight:700;">Tercatat tidak hadir hari ini (${esc(selfAbs.status)}).</div>`
+              : `<div class="row-item" onclick="openInputForNik('${esc(activeProfile.nik)}')"><div><div class="row-main">Anda belum mengisi laporan hari ini</div><div class="row-sub">${esc(tgl)}</div></div><span class="chip-btn active">Isi Sekarang</span></div>`);
+      }
+      const win = getPeriodWindow(period, tgl);
+      const pSum = summarizeRange(scopedRecs, win.start, win.end);
+      const pLbl = document.getElementById('prodPeriodLabel');
+      const pRng = document.getElementById('prodPeriodRange');
+      if (pLbl) pLbl.textContent = `${win.label} • Total ${pSum.total}`;
+      if (pRng) pRng.textContent = `${win.start} s/d ${win.end} (${pSum.count} laporan)`;
+      document.getElementById('pCod').textContent = pSum.cod;
+      document.getElementById('pNonCod').textContent = pSum.nonCod;
+      document.getElementById('pPu').textContent = pSum.pu;
+      document.getElementById('pPend').textContent = pSum.pend;
+
+      const periodRecs = scopedRecs.filter(r => inPeriod(r.tanggal, tgl));
+      const bList = document.getElementById('breakdownList');
+      if (mgmt) {
+        const rows = scoped.map(s => {
+          const rs = periodRecs.filter(r => r.nik === s.nik);
+          const cod = rs.reduce((a, b) => a + b.cod, 0);
+          const nonCod = rs.reduce((a, b) => a + b.nonCod, 0);
+          const pu = rs.reduce((a, b) => a + b.pu, 0);
+          const pend = rs.reduce((a, b) => a + b.pendDel + b.pendPu, 0);
+          return { ...s, cod, nonCod, pu, pend, total: cod + nonCod + pu };
+        }).filter(x => x.status !== 'inactive' || x.total || x.pend).sort((a, b) => b.total - a.total);
+        const limited = limitVal === 'ALL' ? rows : rows.slice(0, Number(limitVal));
+        bList.innerHTML = limited.map(r => `
+          <div class="row-item" onclick="openInputForNik('${esc(r.nik)}')">
+            <div>
+              <div class="row-main">${esc(r.nama)} <span class="pill">${esc(r.zona)}</span></div>
+              <div class="metrics-inline">
+                <span class="m-tag">COD ${r.cod}</span><span class="m-tag">Non-COD ${r.nonCod}</span>
+                <span class="m-tag">Pickup ${r.pu}</span><span class="m-tag pend">Pending ${r.pend}</span>
+              </div>
+            </div>
+            <span class="pill ok">Total ${r.total}</span>
+          </div>`).join('') || '<div class="row-sub">Belum ada data pada periode ini.</div>';
+      } else {
+        const sorted = [...periodRecs].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        const limited = limitVal === 'ALL' ? sorted : sorted.slice(0, Number(limitVal));
+        bList.innerHTML = limited.length ? limited.map(r => `
+          <div class="row-item" onclick="onDateChange('${esc(r.tanggal)}').then(()=>openInputForNik('${esc(activeProfile.nik)}'));">
+            <div>
+              <div class="row-main">${esc(r.tanggal)}</div>
+              <div class="metrics-inline">
+                <span class="m-tag">COD ${r.cod}</span><span class="m-tag">Non-COD ${r.nonCod}</span>
+                <span class="m-tag">Pickup ${r.pu}</span><span class="m-tag pend">Pending ${r.pendDel + r.pendPu}</span>
+              </div>
+            </div>
+            <span class="pill ok">Total ${r.cod + r.nonCod + r.pu}</span>
+          </div>`).join('') : '<div class="row-sub">Belum ada data pada periode ini.</div>';
+      }
+      document.getElementById('recCount').textContent = `${dayRecs.length} data`;
+      document.getElementById('recordsList').innerHTML = dayRecs.length
+        ? dayRecs.map(r => {
+            const s = allStaffList.find(x => x.nik === r.nik) || { nama: r.nik, zona: '-' };
+            return `<div class="row-item" onclick="openInputForNik('${esc(r.nik)}')">
+              <div><div class="row-main">${esc(s.nama)} <span class="pill">${esc(s.zona)}</span></div>
+              <div class="row-sub">COD ${r.cod} &bull; Non-COD ${r.nonCod} &bull; PU ${r.pu} &bull; Pend ${r.pendDel + r.pendPu}</div></div>
+              <span class="chip-btn">Edit</span></div>`;
+          }).join('')
+        : '<div class="row-sub">Belum ada laporan tersimpan untuk tanggal ini.</div>';
+      renderPeriodBreakdown(scoped, tgl);
+      renderMyRekap();
+      renderAbsences();
+      renderMonitoring();
+    }
+
+    function copyWaRekap() {
+      const tgl = normalizeDateOrToday(document.getElementById('tglInput').value);
+      const zone = document.getElementById('zoneFilter').value || 'ALL';
+      const scoped = staffList.filter(s => isFieldStaff(s) && (zone === 'ALL' || s.zona === zone));
+      const absentSet = new Set(absences.filter(a => a.tanggal === tgl).map(a => a.nik));
+      const missing = scoped.filter(s => !absentSet.has(s.nik) && !findRecord(tgl, s.nik)).map(s => `- ${s.nama} (${s.zona})`);
+      const absList = scoped.filter(s => absentSet.has(s.nik)).map(s => {
+        const ab = findAbsence(tgl, s.nik);
+        return `- ${s.nama} [${ab?.status || 'Izin'}]`;
+      });
+      const absPart = absList.length ? `\n\nTidak hadir (${absList.length}):\n${absList.join('\n')}` : '';
+      navigator.clipboard?.writeText(`Rekap Laporan LMNS0 (${tgl})\nBelum mengisi (${missing.length}):\n${missing.join('\n') || '- Lengkap'}${absPart}`).catch(() => {});
+      notify('Rekap WA disalin');
+    }
+
+    function syncPrint() {}
+    function loadLogo() {
+      return new Promise(res => {
+        const img = new Image();
+        img.onload = () => res(img); img.onerror = () => res(null);
+        img.src = 'data:image/png;base64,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';
+      });
+    }
+    async function downloadResignPdfDirect() {
+      const v = id => document.getElementById(id).value.trim();
+      const nama = v('rNama'), nik = v('rNik');
+      if (!nama || !nik || !v('rMasuk') || !v('rAjukan') || !v('rAkhir')) { alert('Isi nama, NIP, tanggal masuk, tanggal resign, dan hari kerja terakhir.'); return; }
+      if (v('rAjukan') <= v('rAkhir') && !confirm('Tanggal resign tidak sesudah hari kerja terakhir. Tetap buat surat?')) return;
+      const jsPDF = window.jspdf?.jsPDF;
+      if (!jsPDF) { alert('Pembuat PDF belum termuat. Periksa internet lalu muat ulang.'); return; }
+      const masuk = fmtIdLong(v('rMasuk')), resign = fmtIdLong(v('rAjukan')), akhir = fmtIdLong(v('rAkhir'));
+      const surat = fmtIdLong(todayStr());
+      const jab = v('rJabatan') || 'SATRIA', mitra = /^mitra/i.test(jab) ? jab : 'Mitra ' + jab;
+      const hp = v('rHp') || '-', email = v('rEmail') || '-';
+      const logo = await loadLogo();
+      const d = new jsPDF({ unit: 'mm', format: 'a4' });
+      const t = (text, x, y, style = 'normal', size = 9, opt) => { d.setFont('helvetica', style); d.setFontSize(size); d.text(text, x, y, opt); };
+      const c = { align: 'center' };
+      const head = title => {
+        if (logo) d.addImage(logo, 'PNG', 18, 6, 32, 32 * logo.height / logo.width);
+        t(title, 105, 19, 'bold', 11, c); t('PT TRI ADI BERSAMA', 105, 24, 'bold', 10, c);
+      };
+      const meta = rows => rows.forEach(([k, val], i) => {
+        const y = 29 + i * 6;
+        d.rect(18, y, 174, 6); t(k, 19, y + 4.2); t(`: ${val}`, 92, y + 4.2);
+      });
+      const sign = (label, x, y, name, role) => {
+        t(label, x, y, 'normal', 9, c); t(name, x, y + 21, 'bold', 9, c);
+        if (role) t(role, x, y + 25, 'bold', 9, c);
+      };
+
+      head('FORM EXIT INTERVIEW');
+      meta([['NIP', nik], ['Nama', nama], ['Jabatan', jab], ['Tanggal Masuk', masuk], ['Tanggal Resign (Tidak efektif kerja)', resign], ['Last Working Days', akhir], ['No Handphone', hp], ['Email Pribadi', email]]);
+      let y = 81;
+      const box = h => { d.rect(18, y, 10, h); d.rect(28, y, 164, h); };
+      box(6); t('No.', 20, y + 4.2, 'bold'); t('Keterangan', 60, y + 4.2, 'bold'); y += 6;
+      box(52); t('1', 22, y + 5); t('Alasan Resign', 31, y + 5, 'bold');
+      t(d.splitTextToSize(': ' + (v('rAlasan') || 'Permintaan Sendiri'), 95), 92, y + 5);
+      t('Jika Pindah Kerja', 31, y + 30, 'bold');
+      t('Perusahaan', 31, y + 36); t(`: ${v('rPerusahaan')}`, 92, y + 36);
+      t('Tipe Perusahaan', 31, y + 47); t(`: ${v('rTipePerusahaan')}`, 92, y + 47); y += 52;
+      [['Masukan untuk Perusahaan', 24], ['Masukan untuk Atasan', 24], ['Masukan untuk Tim', 15], ['Hal Positif dari Perusahaan', 15]].forEach(([label, h], i) => {
+        box(h); t(String(i + 2), 22, y + 5); t(label + ' :', 31, y + 5); y += h;
+      });
+      t('Handover pekerjaan ke :', 19, y + 5);
+      t(`Nama : ${v('rHandoverNama')}`, 31, y + 11, 'bold'); t(`Jabatan : ${v('rHandoverJabatan')}`, 31, y + 17);
+      sign('Interviewer,', 50, y + 31, 'AGUS WIDANANG RAHARJO');
+      sign('Interviewee,', 155, y + 31, nama.toUpperCase());
+
+      d.addPage(); head('FORM EXIT CLEARANCE');
+      meta([['NIP', nik], ['Nama Karyawan', nama], ['Jabatan', mitra], ['Tanggal Masuk', masuk], ['Tanggal Terakhir Kerja', akhir], ['Tanggal Resign (Tidak Efektif Kerja)', resign], ['No Handphone', hp], ['Email Pribadi', email]]);
+      t('Instruksi:', 19, 82, 'bold', 8);
+      ['Silahkan menemui PIC Penerima sesuai urutan pada tabel (HC terakhir)', 'Tabel checklist item diisi oleh PIC Penerima', 'Pada kolom status item: centang ( V ) jika item ada, silang ( × ) jika item tidak ada', 'Pastikan setiap item telah diverifikasi oleh PIC Penerima sebelum menyerahkan formulir kepada HC', 'Harap serahkan formulir yang telah diisi kepada HC pada hari terakhir kerja sebelum pukul 16.00']
+        .forEach((x, i) => t('* ' + x, 19, 86 + i * 4, 'italic', 8));
+      t('CHECKLIST ITEM', 105, 110, 'bold', 11, c); d.line(88, 111, 122, 111);
+      const xs = [18, 50, 82, 102, 140, 160, 192];
+      const cells = (yy, h, from) => { for (let i = from; i < 6; i++) d.rect(xs[i], yy, xs[i + 1] - xs[i], h); };
+      y = 114; cells(y, 11, 0);
+      ['Divisi/Department', 'Item', 'Status Item', 'Keterangan', 'Tanggal', 'PIC Penerima\n(Nama & Tanda\nTangan)'].forEach((x, i) => t(x, (xs[i] + xs[i + 1]) / 2, y + 4, 'bold', 7.5, c));
+      y += 11;
+      [['Quality Assurance', 'Investigasi Fraud'], ['Finance', 'Cash Advance', 'Petty Cash'], ['General Affairs', 'Kartu Parkir', 'Kunci Loker'], ['Operation', 'Bluetooth Printer', 'Digital Scale', 'Tas Kronjo'], ['IT Service & Project\nCoordinator', 'Laptop', 'Tas Laptop', 'Email'], ['Human Capital', 'ID Card', 'Access Card', 'Kartu Asuransi', 'Mobil RTO']].forEach(([div, ...items]) => {
+        items.push('Lainnya:');
+        const h = items.length * 6;
+        d.rect(18, y, 32, h); t(div, 34, y + h / 2, 'bold', 7.5, c);
+        items.forEach(item => { cells(y, 6, 1); t(item, 51, y + 4, 'normal', 7.5); y += 6; });
+      });
+      t(`CILACAP, ${surat}`, 19, y + 5);
+      sign('Dibuat Oleh,', 40, y + 10, nama);
+      sign('Diketahui Oleh,', 105, y + 10, 'AGUS WIDANANG RAHARJO');
+      sign('Disetujui Oleh,', 168, y + 10, 'YOHANES ARIO HUTOMO', 'Human Capital');
+
+      d.addPage();
+      if (logo) d.addImage(logo, 'PNG', 18, 6, 32, 32 * logo.height / logo.width);
+      t('SURAT PEMBERITAHUAN PENGHENTIAN LAYANAN', 105, 28, 'bold', 11, c);
+      y = 38;
+      const para = (text, gap = 4) => { d.setFont('helvetica', 'normal'); d.setFontSize(9.5); const L = d.splitTextToSize(text, 174); d.text(L, 18, y); y += L.length * 4.5 + gap; };
+      const pair = (k, val) => { t(k, 18, y, 'normal', 9.5); t(`: ${val}`, 80, y, 'bold', 9.5); y += 5.5; };
+      para('Saya yang bertanda tangan di bawah ini:');
+      pair('Nama Mitra', nama.toUpperCase()); pair('Nomor Mitra', nik); pair('Nama Layanan', mitra); pair('Tanggal Mulai Layanan', masuk);
+      para('untuk selanjutnya disebut "Mitra"', 8);
+      para('Dengan surat ini diberitahukan kepada PT Tri Adi Bersama (selanjutnya disebut "Anteraja"), bahwa sesuai dengan Perjanjian Mitra Kerja, Pasal 6 ayat (2) huruf a, Mitra mengakhiri Perjanjian Mitra Kerja dengan Anteraja lebih awal dan tidak mampu melakukan Layanan karena pertimbangan Mitra dengan penjelasan di bawah ini:');
+      pair('Tanggal Pengakhiran Perjanjian', resign); pair('Tanggal Layanan Terakhir', akhir); y += 4;
+      para('Dengan ini diberitahukan kepada Anteraja bahwa hubungan hukum antara Mitra dengan Anteraja berakhir terhitung dari tanggal perjanjian diakhiri. Adapun jika masih ada tanggung jawab dan segala bentuk kewajiban Mitra yang masih terhutang, akan diselesaikan paling lambat 3 (tiga) hari kerja sejak surat ini diterbitkan.', 8);
+      para('Demikian Pemberitahuan Pengakhiran Perjanjian Mitra Kerja ini kami sampaikan kepada Anteraja.', 10);
+      t(`Cilacap, ${surat}`, 18, y); t(nama, 18, y + 28, 'bold'); t('KARYAWAN', 18, y + 33);
+      d.save(`FR_TAB_QMS_042_${`${nama}_${nik}`.replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`);
+      notify('PDF diunduh');
+    }
+
+    async function runSync(btn) {
+      if (btn.classList.contains('is-syncing')) return;
+      btn.classList.add('is-syncing');
+      try {
+        await syncAll({ preserveInputForm: activeSub === 'ps-input' });
+        notify('Data berhasil disinkronkan');
+      } catch (err) {
+        notify('Gagal sync: ' + (err.message || err));
+      } finally {
+        btn.classList.remove('is-syncing');
+      }
+    }
+    function notify(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(notify._t); notify._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    applyTheme(getTheme());
+    syncPrint();
+    
+    try {
+      const savedNik = localStorage.getItem('lmns0_last_nik');
+      if (savedNik) document.getElementById('nikInput').value = savedNik;
+    } catch (_) {}
+    window.addEventListener('online', () => { if (activeProfile) syncAll().catch(() => {}); });
+    ['fNonCod','fCod','fPu','fPendDel','fPendPu','fAlasan'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => { formDirty = true; });
+      if (el.type === 'number') el.addEventListener('focus', () => setTimeout(() => el.select(), 0));
+    });
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session?.user && !activeProfile) enterApp(session.user);
+    });
+    sb.auth.getSession().then(({ data }) => {
+      if (data?.session?.user) enterApp(data.session.user);
+    });
+  </script>
+</body>
+</html>
